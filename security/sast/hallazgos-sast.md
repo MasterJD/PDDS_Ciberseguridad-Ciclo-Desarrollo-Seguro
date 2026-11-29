@@ -271,23 +271,46 @@ copiar la huella de cada hallazgo que siga siendo legítimo.
 **Un secreto nuevo en un archivo con huella sí se detecta**, porque la huella incluye la línea. Es mejor que la
 lista por archivo completo que se usó en el borrador.
 
-**Pendiente de la firma del revisor:** EX-24 y EX-25, y confirmar D-22 (exclusión de pruebas).
+**Aprobación:** EX-24, EX-25 y D-22 (exclusión de pruebas) aprobadas por el revisor.
 
 ---
 
 ## 5. Extensión SAST en el IDE
 
-Requisito del enunciado: captura de un hallazgo en VS Code de cada integrante.
+Requisito del enunciado: captura de un hallazgo en VS Code de cada integrante. En el IDE se usa **CodeQL**
+(extensión `GitHub.vscode-codeql` 1.17.8 con CodeQL CLI 2.27.6), no Semgrep: la extensión de Semgrep ignoraba
+la configuración del proyecto en el workspace multi-raíz y solo aplicaba las reglas comunitarias. Usar un
+motor distinto en el IDE y en el pipeline además aporta una segunda opinión sobre el mismo código.
 
 | Integrante | Extensión | Captura | Estado |
 |---|---|---|---|
-| 17001969 | Semgrep (VS Code) | `deliveries/evidence/sast_01-vscode_semgrep.png` | **Pendiente de captura** |
-| 17001625 | Semgrep (VS Code) | `deliveries/evidence/sast_02-vscode_semgrep_revisor.png` | **Pendiente de captura** |
+| 17001969 | CodeQL (VS Code) | `deliveries/evidence/sast_01-vscode_codeql.png` | Tomada el 29-nov-2026 |
+| 17001625 | CodeQL (VS Code) | `deliveries/evidence/sast_02-vscode_codeql_revisor.png` | **Pendiente de captura** |
 
-Procedimiento: instalar la extensión *Semgrep*, apuntar a `.semgrep/rules/juice-shop.yml`, abrir
-`routes/login.ts` y capturar el subrayado de la línea 34 con el panel *Problems* visible. Si la extensión
-respeta `nosemgrep`, para la captura hay que quitar temporalmente el comentario de la línea anterior y
-restaurarlo después.
+**Qué muestra la captura.** La consulta estándar `js/sql-injection` (`codeql/javascript-queries` 2.5.2)
+ejecutada sobre una base de datos del backend da **13 resultados en 5 archivos**, entre ellos
+`routes/login.ts:35:28` (el H-1 de este documento) y `routes/search.ts:24:28` (EX-15). El número de línea es 35
+porque la base se creó con el comentario `nosemgrep` ya insertado.
+
+**Hallazgo nuevo que Semgrep no vio.** CodeQL marca inyección NoSQL en `routes/likeProductReviews.ts` (líneas 25,
+36, 43 y 51) y `routes/updateProductReviews.ts:18`: consultas a MarsDB construidas con valores de la petición.
+Ningún ruleset de Semgrep las detectó. Pertenecen a la amenaza T-04 y a los retos de reseñas (NoSQL); quedan
+registradas aquí como entrada para la Fase 7 y no tienen excepción porque CodeQL no corre como gate.
+
+**Procedimiento reproducible.**
+
+```bash
+brew install --cask codeql
+code --install-extension github.vscode-codeql
+printf 'paths-ignore:\n  - frontend\n  - test\n  - node_modules\n  - build\n' > ~/codeql-dbs/codeql-config.yml
+codeql database create ~/codeql-dbs/juice-shop-js --language=javascript-typescript --source-root=. \
+  --codescanning-config ~/codeql-dbs/codeql-config.yml --overwrite
+codeql pack download codeql/javascript-queries
+```
+
+En VS Code: *CodeQL: Choose Database from Folder* → `~/codeql-dbs/juice-shop-js`; abrir
+`~/.codeql/packages/codeql/javascript-queries/<versión>/Security/CWE-089/SqlInjection.ql` y ejecutar
+*CodeQL: Run Query on Selected Database*. La base de datos queda fuera del repositorio.
 
 ---
 
@@ -308,7 +331,6 @@ PR de `stage` hacia `main`:
 
 | Tema | Detalle | Responsable |
 |---|---|---|
-| Aprobación de EX-24 y EX-25 y de D-22 | Cambiar el estado en `excepciones.md` | 17001625 |
 | Protección de `main` con estos checks obligatorios | Fase 7: no se activa ahora para no bloquear el PR de la propia fase | Equipo |
 | Hallazgos de registro cambiantes | `p/owasp-top-ten` y similares se descargan en cada ejecución; una regla nueva puede abrir un hallazgo inesperado. La versión de Semgrep sí está fija | Equipo |
 | Reglas propias sobre `frontend/` | El análisis cubre el backend y los scripts; el código Angular se cubre solo con los rulesets del registro | Equipo |
@@ -324,7 +346,8 @@ PR de `stage` hacia `main`:
 - [x] Análisis de 5 hallazgos con clasificación (4 verdaderos positivos, 1 falso positivo) y causa.
 - [x] Cada supresión cita una excepción `EX-nn` y un verificador la comprueba.
 - [x] gitleaks ejecutado y configuración ajustada a huellas (`.gitleaksignore`).
-- [ ] Capturas de la extensión de VS Code de ambos integrantes.
+- [x] Captura de la extensión de VS Code de 17001969 (CodeQL).
+- [ ] Captura de la extensión de VS Code de 17001625.
 - [ ] Primera ejecución del pipeline en GitHub con capturas de Actions y Code scanning.
 - [x] Aprobación del revisor de EX-15 a EX-23.
-- [ ] Aprobación del revisor de EX-24, EX-25 y D-22.
+- [x] Aprobación del revisor de EX-24, EX-25 y D-22.

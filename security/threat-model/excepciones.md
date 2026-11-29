@@ -1,7 +1,7 @@
 # Política de excepciones para vulnerabilidades intencionales (borrador)
 
 > **Fase 2 del proyecto SSDLC** · Aplicación: OWASP Juice Shop (fork propio)
-> **Estado:** borrador operativo (ampliado en la Fase 3: EX-15 a EX-23, aprobadas) · se consolida en `security/politica-de-bloqueo.md` durante la Fase 7
+> **Estado:** borrador operativo (ampliado en la Fase 3: EX-15 a EX-25, aprobadas) · se consolida en `security/politica-de-bloqueo.md` durante la Fase 7
 > **Base:** [`amenazas.md`](./amenazas.md) y [`trazabilidad.md`](./trazabilidad.md)
 > **Fecha:** 29-nov-2026 · **Responsable:** _17001625_ · **Aprueba:** _17001969_
 
@@ -108,21 +108,21 @@ firma, regla 1 de §3). Cada una corresponde a una supresión `// nosemgrep: <re
 | EX-22 | T-12 | Temporal | `.npmrc` sin `minimum-release-age` (`.npmrc`, `frontend/.npmrc`). Se resuelve en la Fase 4 junto con el lockfile versionado (R-02) | Dependabot y Grype en la Fase 4; revisión manual de nuevas dependencias en cada PR | Temporal | 15-dic-2026 |
 | EX-23 | T-12 | Temporal | `scripts/package.mjs` genera sumas de verificación MD5 de los artefactos de `npm run package`. No es un control de contraseñas ni se ejecuta en la imagen; se cambia a SHA-256 cuando se toque el empaquetado | El script solo corre en un empaquetado manual local; el pipeline no publica esos artefactos | Temporal | 15-dic-2026 |
 
-### 5.2 Ampliación por el escaneo de secretos (propuestas pendientes de aprobación)
+### 5.2 Ampliación por el escaneo de secretos (aprobadas)
 
 Abiertas el 29-nov-2026 por _17001969_ tras ejecutar gitleaks 8.30.1 por primera vez. Las huellas están en
-`.gitleaksignore`. **Estado `Propuesta`: requieren la firma de _17001625_** (regla 1 de §3). No hay supresiones de
-código asociadas, así que el job `politica-excepciones` no depende de ellas.
+`.gitleaksignore`. **Aprobadas por el revisor _17001625_** (segunda firma, regla 1 de §3), incluida la exclusión de pruebas de la
+decisión D-22. No hay supresiones de código asociadas.
 
 | ID | Amenaza | Clase | Justificación | Control compensatorio | Estado | Revisión |
 |---|---|---|---|---|---|---|
-| EX-24 | T-15 | B | `data/static/users.yml` (contraseñas y secreto TOTP) y `routes/login.ts:64-65` contienen las credenciales de las cuentas de demostración que sostienen los retos de inicio de sesión | Instancia sin datos reales ni expuesta a Internet; las cuentas son ficticias; gitleaks sigue vigilando el resto del repositorio | Propuesta | 29-may-2027 |
-| EX-25 | T-15 | D | Falsos positivos: `passkey-providers.ts` son AAGUID públicos de autenticadores y `faucet.component.ts` es una dirección de contrato público; ninguno es un secreto | Análisis en `hallazgos-sast.md` §4; las huellas están acotadas a archivo, regla y línea | Propuesta | 29-may-2027 |
+| EX-24 | T-15 | B | `data/static/users.yml` (contraseñas y secreto TOTP) y `routes/login.ts:64-65` contienen las credenciales de las cuentas de demostración que sostienen los retos de inicio de sesión | Instancia sin datos reales ni expuesta a Internet; las cuentas son ficticias; gitleaks sigue vigilando el resto del repositorio | Vigente | 29-may-2027 |
+| EX-25 | T-15 | D | Falsos positivos: `passkey-providers.ts` son AAGUID públicos de autenticadores y `faucet.component.ts` es una dirección de contrato público; ninguno es un secreto | Análisis en `hallazgos-sast.md` §4; las huellas están acotadas a archivo, regla y línea | Vigente | 29-may-2027 |
 
 **Alcance (decisión D-22).** Los 64 hallazgos de `test/` y `*.spec.ts` (tokens JWT y contraseñas de las pruebas)
 se excluyen por ruta en `.gitleaks.toml` porque no forman parte de la imagen desplegada. Es el mismo criterio de
 `.semgrepignore`. La regla 4 de §3 pide ámbito mínimo; aquí se excluye una categoría de archivos, no una
-regla, y el revisor debe confirmarlo al firmar.
+regla, y el revisor la confirmó al firmar.
 
 Estado tras la aprobación: `Vigente` EX-15 a EX-19 (clase B y D) y `Temporal` EX-20 a EX-23 (fecha de cierre 15-dic-2026).
 

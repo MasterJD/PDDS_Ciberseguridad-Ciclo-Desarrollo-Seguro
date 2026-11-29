@@ -6,7 +6,7 @@
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
 > **Última actualización:** 29-nov-2026
-> **Estado global:** base limpia preparada · Fase 0 completada con evidencia · Fase 2 completada · Fase 1 en curso (1 de 4 documentos) · Fase 3 implementada, pendiente de capturas y de la firma de EX-24/EX-25 · Fases 4–8 no iniciadas
+> **Estado global:** base limpia preparada · Fase 0 completada con evidencia · Fase 2 completada · Fase 1 en curso (1 de 4 documentos) · Fase 3 implementada y con excepciones aprobadas, pendiente de capturas · Fases 4–8 no iniciadas
 
 ---
 
@@ -62,7 +62,7 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 | 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md`, `deliveries/evidence/` | Completada | `9eb88dc` (rama `stage`); verificada el 29-nov | 17001625 | 18-nov-2026 |
 | 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/requisitos-asvs.md` | En curso | 40 requisitos con estado inicial y verificación (1 de 4 documentos) | 17001625 | 29-nov-2026 |
 | 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | Completada | 18 amenazas, 6/6 STRIDE, 36 celdas y 16 flujos | 17001625 | 29-nov-2026 |
-| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | En curso | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-23 aprobadas; pendiente: firma de EX-24/EX-25 y capturas | 17001969 (revisor 17001625) | 29-nov-2026 |
+| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | En curso | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-23 aprobadas; EX-15 a EX-25 aprobadas; captura de VS Code de 17001969 tomada; pendiente: captura de 17001625 y del CI | 17001969 (revisor 17001625) | 29-nov-2026 |
 | 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/` | No iniciada | — | — | — |
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/` | No iniciada | — | — | — |
 | 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/` | No iniciada | — | — | — |
@@ -146,6 +146,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 3 | 29-nov | 17 archivos de código y configuración | 27 comentarios `// nosemgrep: <regla> -- EX-nn` en la línea anterior a cada hallazgo | Escaneo local: código de salida 0 con supresiones; 1 al añadir un `md5` sin excepción |
 | 3 | 29-nov | `security/sast/hallazgos-sast.md` | Configuración, umbrales G3-1 a G3-5, resultados, análisis de 5 hallazgos y pendientes | 31 hallazgos, 27 sitios; H-1 a H-4 verdaderos positivos y H-5 falso positivo |
 | 3 | 29-nov | `security/threat-model/excepciones.md` §5.1 | EX-15 a EX-23 (5 de clase B/D, 4 temporales al 15-dic) y clase D de falso positivo | Aprobadas por 17001625 (EX-15 a EX-19 `Vigente`, EX-20 a EX-23 `Temporal`) |
+| 3 | 29-nov | `deliveries/evidence/sast_01-vscode_codeql.png` | Extensión CodeQL en VS Code (17001969): `js/sql-injection` con 13 resultados, incluido `routes/login.ts:35` | CodeQL CLI 2.27.6; además detecta inyección NoSQL en `likeProductReviews.ts` y `updateProductReviews.ts` que Semgrep no vio |
 
 ---
 
@@ -174,7 +175,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-19 | Las excepciones nuevas de la Fase 3 entran como `Propuesta` y no valen hasta la firma del revisor | Marcarlas `Vigente` desde el autor | Es la regla de dos firmas de la política; el job `politica-excepciones` lo hace cumplir |
 | D-20 | Se añade la clase D (falso positivo verificado) a la política de excepciones | Tratar el falso positivo como clase B | Un falso positivo no es un riesgo aceptado: exige un análisis escrito y se reevalúa si cambia el código |
 | D-21 | Reglas del registro de Semgrep sin fijar a una versión; solo se fija la versión de la herramienta | Copiar las reglas al repositorio | Las reglas del registro no se redistribuyen; el riesgo de una regla nueva queda anotado en `hallazgos-sast.md` §7 |
-| D-22 | Los fixtures de `test/` y `*.spec.ts` se excluyen de gitleaks por ruta; el resto se permite por huella | Permitir cada uno de los 64 hallazgos por huella; escanear las pruebas y fallar | Las pruebas no se despliegan y la lista de 64 huellas se rompería con cada edición. Mismo criterio que `.semgrepignore`; pendiente de confirmación del revisor |
+| D-22 | Los fixtures de `test/` y `*.spec.ts` se excluyen de gitleaks por ruta; el resto se permite por huella | Permitir cada uno de los 64 hallazgos por huella; escanear las pruebas y fallar | Las pruebas no se despliegan y la lista de 64 huellas se rompería con cada edición. Mismo criterio que `.semgrepignore`; confirmada por el revisor el 29-nov |
 
 ---
 
@@ -235,7 +236,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 | Herramienta | Uso | Archivos afectados | Revisado por el equipo |
 |---|---|---|---|
 | Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md` | `deliveries/ENTREGA.md`, `README.md`, limpieza de base | Pendiente de revisión |
-| Asistente de IA (Claude Code) | Fase 3: reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `security/sast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
+| Asistente de IA (Claude Code) | Fase 3: captura de CodeQL en VS Code, reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `security/sast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
 
 > Completar con cualquier otra herramienta usada (Copilot, ChatGPT, etc.). El equipo debe poder explicar
 > cada diagrama, requisito y amenaza sin depender del asistente.
@@ -254,7 +255,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
    `security/diseno/requisitos-asvs.md` (40 requisitos con estado inicial y verificación).
 6. Completar la Fase 1 con los tres documentos restantes: `arquitectura.md`, `dfd.md` (reutiliza
    `amenazas.md` §3.3) y `clasificacion-datos.md`.
-7. ~~Iniciar Fase 3 (secretos + SAST)~~ Implementada (ver `security/sast/hallazgos-sast.md`). Falta: las capturas (VS Code y primer run) y la firma de EX-24/EX-25. EX-15 a EX-23 ya aprobadas; gitleaks ejecutado.
+7. ~~Iniciar Fase 3 (secretos + SAST)~~ Implementada (ver `security/sast/hallazgos-sast.md`). Falta: la captura de VS Code de 17001625 y las del primer run del workflow. EX-15 a EX-25 ya aprobadas; gitleaks ejecutado.
 7b. Iniciar Fase 4 (SBOM + SCA) añadiendo jobs al mismo workflow.
 8. Preparar el documento técnico PDF (15–25 p.) y el ensayo de defensa.
 
@@ -282,7 +283,7 @@ y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
 | Archivo | Contenido | Estado |
 |---|---|---|
 | `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | Listo |
-| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: pendientes `sast_01` a `sast_05`) | En curso |
+| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: `sast_01-vscode_codeql.png`; pendientes `sast_02` a `sast_04`) | En curso |
 | `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | Pendiente |
 | `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | Pendiente |
 
