@@ -30,6 +30,7 @@ Esta copia es un **fork depurado** de Juice Shop, preparado como línea base del
 |---|---|
 | [`deliveries/ENTREGA.md`](deliveries/ENTREGA.md) | Seguimiento de hitos, fases, decisiones, deuda y verificaciones |
 | [`deliveries/`](deliveries/) | Entregables del curso (informes en PDF) |
+| [`security/madurez/samm-inicial.md`](security/madurez/samm-inicial.md) | Diagnóstico de madurez OWASP SAMM (Fase 0) |
 | [`AGENTS.md`](AGENTS.md) | Convenciones del repositorio y reglas para asistentes de IA |
 
 ## Requisitos
@@ -97,6 +98,7 @@ config/                Configuración por entorno (YAML)
 test/                  Pruebas unitarias y de integración
 cypress/               Pruebas E2E
 deliveries/            Entregables del curso (ENTREGA.md, informes PDF)
+security/              Artefactos SSDLC (madurez SAMM, diseño, modelo de amenazas)
 threat-model.json      Modelo Threat Dragon base (Fase 2)
 ```
 

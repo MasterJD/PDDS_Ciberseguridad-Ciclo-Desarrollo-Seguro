@@ -5,8 +5,8 @@
 >
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
-> **Última actualización:** 17-nov-2026
-> **Estado global:** base limpia preparada · Fases 0–2 en preparación · Fases 3–8 no iniciadas
+> **Última actualización:** 18-nov-2026
+> **Estado global:** base limpia preparada · Fase 0 completada · Fases 1–2 en preparación · Fases 3–8 no iniciadas
 
 ---
 
@@ -46,27 +46,27 @@ La base del repositorio quedó preparada como fork “limpio” de Juice Shop:
 
 | Hito | Fecha | Qué se entrega | Estado |
 |---|---|---|---|
-| Elección de aplicación | 11-nov-2026 | Equipo, aplicación y fork | ✅ Cumplido |
-| Avance | 18-nov-2026 | Madurez inicial, diseño y pipeline con SAST y SCA | 🔄 En curso |
-| Entrega final | 02-dic-2026 | Repositorio completo + documento técnico PDF (15–25 p.) | ⬜ No iniciado |
+| Elección de aplicación | 11-nov-2026 | Equipo, aplicación y fork | Cumplido |
+| Avance | 18-nov-2026 | Madurez inicial, diseño y pipeline con SAST y SCA | En curso |
+| Entrega final | 02-dic-2026 | Repositorio completo + documento técnico PDF (15–25 p.) | No iniciado |
 
 ---
 
 ## 4. Seguimiento por fase
 
-Leyenda: ⬜ No iniciada · 🔄 En curso · ✅ Completada · ⚠️ Con observaciones
+Leyenda: No iniciada · En curso · Completada · Con observaciones
 
 | Fase | Entregable | Artefactos | Estado | Evidencia / enlace | Responsable | Fecha |
 |---|---|---|---|---|---|---|
-| 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md` | 🔄 En preparación | — | — | — |
-| 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/` | 🔄 En preparación | — | — | — |
-| 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | 🔄 En preparación | — | — | — |
-| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, workflow | ⬜ No iniciada | — | — | — |
-| 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/` | ⬜ No iniciada | — | — | — |
-| 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/` | ⬜ No iniciada | — | — | — |
-| 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/` | ⬜ No iniciada | — | — | — |
-| 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `.github/`, `security/politica-de-bloqueo.md` | ⬜ No iniciada | — | — | — |
-| 8 · Pentest y madurez | Plan + comparación antes/después | `security/pentest-plan.md`, `samm-final.md` | ⬜ No iniciada | — | — | — |
+| 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md` | Completada | `a808180` | — | 18-nov-2026 |
+| 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/` | En preparación | — | — | — |
+| 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | En preparación | — | — | — |
+| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, workflow | No iniciada | — | — | — |
+| 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/` | No iniciada | — | — | — |
+| 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/` | No iniciada | — | — | — |
+| 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/` | No iniciada | — | — | — |
+| 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `.github/`, `security/politica-de-bloqueo.md` | No iniciada | — | — | — |
+| 8 · Pentest y madurez | Plan + comparación antes/después | `security/pentest-plan.md`, `samm-final.md` | No iniciada | — | — | — |
 
 ---
 
@@ -123,6 +123,12 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 17-nov | Eliminación de ruta `/infrastructure` | `server.ts` | El directorio ya no existe | `tsc` OK; arranque OK |
 | 17-nov | Restauración de `.well-known` mínimo | `.well-known/` | Requerido por `prepareFilesystem()` al arrancar | Arranque OK |
 
+### 5.3 Artefactos de las fases
+
+| Fase | Fecha | Artefacto | Contenido | Verificación |
+|---|---|---|---|---|
+| 0 | 18-nov | `security/madurez/samm-inicial.md` | 15 prácticas SAMM con nivel actual y objetivo, evidencia, brechas y métricas | Línea base: 12 prácticas en nivel 0, 3 en nivel 1, 0 en nivel 2+ |
+
 ---
 
 ## 6. Decisiones registradas
@@ -140,6 +146,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-09 | Reescribir `README.md` para el proyecto | Conservar el README de upstream | El repositorio debe explicar qué se entrega y cómo se ejecuta; el texto original no aporta al curso |
 | D-10 | No versionar `context/`; los entregables viven en `deliveries/` | Versionar toda la carpeta `context/` | El material del enunciado no es de nuestra autoría y las notas de trabajo no aportan a la entrega; `deliveries/` concentra lo que sí se evalúa |
 | D-11 | Renombrar el seguimiento a `deliveries/ENTREGA.md` | Mantener `entrega-general.md` | Un nombre único, en mayúsculas y visible en la raíz de `deliveries/` |
+| D-12 | Corregir el borrador SAMM: `Secure Architecture` a 0 y `Secure Deployment` a 1 | Mantener los niveles del borrador de la guía | La regla de puntuación exige evidencia: no hay arquitectura documentada (nivel 0) y el `Dockerfile` sí sostiene despliegue repetible con mínimo privilegio (nivel 1) |
 
 ---
 
@@ -163,16 +170,16 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 
 | Verificación | Comando | Resultado | Fecha |
 |---|---|---|---|
-| Instalación backend | `npm install --ignore-scripts` | ✅ 1249 paquetes | 17-nov |
-| Compilación TypeScript | `npx tsc --noEmit -p tsconfig.json` | ✅ Sin errores | 17-nov |
-| Compilación backend | `npm run build:server` | ✅ `build/` generado | 17-nov |
-| Instalación frontend | `npm install --legacy-peer-deps` (en `frontend/`) | ✅ 829 paquetes (solo avisos `EBADENGINE` por Node 22.14) | 17-nov |
-| Compilación frontend | `npm run build` (en `frontend/`, Node 24.22.3) | ✅ `frontend/dist/frontend/` + `dist/bom/bom.json` | 17-nov |
-| Arranque completo | `node build/app` | ✅ `Server listening on port 3000` (≈24 s) | 17-nov |
-| SPA servida | `GET http://localhost:3000/` | ✅ 200 (HTML de Angular) | 17-nov |
-| API de retos | `GET /api/Challenges` | ✅ 200 con `data: []` | 17-nov |
-| Versión de aplicación | `GET /rest/admin/application-version` | ✅ 200 | 17-nov |
-| Archivos a versionar | `git add -A -n` | ✅ 1193 archivos; sin `context/`, `node_modules/`, `build/`, `frontend/dist/` ni artefactos | 17-nov |
+| Instalación backend | `npm install --ignore-scripts` | OK · 1249 paquetes | 17-nov |
+| Compilación TypeScript | `npx tsc --noEmit -p tsconfig.json` | OK · Sin errores | 17-nov |
+| Compilación backend | `npm run build:server` | OK · `build/` generado | 17-nov |
+| Instalación frontend | `npm install --legacy-peer-deps` (en `frontend/`) | OK · 829 paquetes (solo avisos `EBADENGINE` por Node 22.14) | 17-nov |
+| Compilación frontend | `npm run build` (en `frontend/`, Node 24.22.3) | OK · `frontend/dist/frontend/` + `dist/bom/bom.json` | 17-nov |
+| Arranque completo | `node build/app` | OK · `Server listening on port 3000` (≈24 s) | 17-nov |
+| SPA servida | `GET http://localhost:3000/` | OK · 200 (HTML de Angular) | 17-nov |
+| API de retos | `GET /api/Challenges` | OK · 200 con `data: []` | 17-nov |
+| Versión de aplicación | `GET /rest/admin/application-version` | OK · 200 | 17-nov |
+| Archivos a versionar | `git add -A -n` | OK · 1193 archivos; sin `context/`, `node_modules/`, `build/`, `frontend/dist/` ni artefactos | 17-nov |
 
 > **Requisito de entorno:** Angular 22 exige Node `^22.22.3 || ^24.15.0 || >=26.0.0`. Con Node 22.14 el
 > `ng build` se detiene por comprobación de versión; en la verificación se usó Node 24.22.3. El backend
@@ -189,7 +196,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 
 | Herramienta | Uso | Archivos afectados | Revisado por el equipo |
 |---|---|---|---|
-| Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md` | `deliveries/ENTREGA.md`, `README.md`, limpieza de base | ⬜ Pendiente de revisión |
+| Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md` | `deliveries/ENTREGA.md`, `README.md`, limpieza de base | Pendiente de revisión |
 | — | — | — | — |
 
 > Completar con cualquier otra herramienta usada (Copilot, ChatGPT, etc.). El equipo debe poder explicar
@@ -199,8 +206,8 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 
 ## 10. Próximos pasos inmediatos
 
-1. ~~Confirmar que la aplicación arranca con frontend compilado~~ ✅ Verificado (ver §8).
-2. Completar `security/madurez/samm-inicial.md` con evidencia (capturas de Branch protection y Actions).
+1. ~~Confirmar que la aplicación arranca con frontend compilado~~ Verificado (ver §8).
+2. ~~Completar `security/madurez/samm-inicial.md`~~ Fase 0 cerrada; falta adjuntar las capturas del Anexo B.
 3. Crear `security/diseno/` con los cuatro documentos de la Fase 1.
 4. Importar `threat-model.json` en Threat Dragon, añadir las 16 amenazas y exportar el modelo.
 5. Escribir la matriz de trazabilidad y el borrador de política de excepciones.
@@ -213,13 +220,13 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 
 | Criterio | Puntos | Dónde se evidencia | Estado |
 |---|---:|---|---|
-| Diseño y requisitos | 3 | `security/diseno/` (Fase 1) | 🔄 |
-| Modelo de amenazas | 3 | `security/threat-model/` (Fase 2) | 🔄 |
-| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | ⬜ |
-| Guardrails y política | 2 | `security/politica-de-bloqueo.md` (Fase 7) | ⬜ |
-| Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | ⬜ |
-| Plan de pentest y madurez | 2 | `security/pentest-plan.md` + `samm-final.md` (Fase 8) | ⬜ |
-| Defensa oral | 2 | Demo y explicación | ⬜ |
+| Diseño y requisitos | 3 | `security/diseno/` (Fase 1) | En curso |
+| Modelo de amenazas | 3 | `security/threat-model/` (Fase 2) | En curso |
+| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | Pendiente |
+| Guardrails y política | 2 | `security/politica-de-bloqueo.md` (Fase 7) | Pendiente |
+| Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | Pendiente |
+| Plan de pentest y madurez | 2 | `security/pentest-plan.md` + `samm-final.md` (Fase 8) | Pendiente |
+| Defensa oral | 2 | Demo y explicación | Pendiente |
 
 ---
 
@@ -230,9 +237,9 @@ y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
 
 | Archivo | Contenido | Estado |
 |---|---|---|
-| `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | ✅ |
-| `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | ⬜ |
-| `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | ⬜ |
+| `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | Listo |
+| `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | Pendiente |
+| `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | Pendiente |
 
 Convención de nombres: `<tipo>-<fecha>.pdf` en minúsculas y sin tildes, para que el archivo se pueda citar
 desde el informe sin problemas de codificación.
