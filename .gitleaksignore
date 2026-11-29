@@ -1,0 +1,19 @@
+# Huellas permitidas de gitleaks. Cada bloque cita su excepcion en security/threat-model/excepciones.md.
+# Formato: <archivo>:<regla>:<linea>. Si cambia la numeracion de lineas del archivo, hay que regenerarlas.
+
+# EX-13 / EX-14: clave RSA embebida de lib/insecurity.ts (lineas 21 y 22 segun el commit)
+lib/insecurity.ts:private-key:21
+lib/insecurity.ts:private-key:22
+
+# EX-24: credenciales y secretos de las cuentas de demostracion
+data/static/users.yml:generic-api-key:88
+data/static/users.yml:generic-api-key:151
+data/static/users.yml:generic-api-key:296
+routes/login.ts:generic-api-key:64
+routes/login.ts:generic-api-key:65
+
+# EX-25: falsos positivos, identificadores publicos (AAGUID de autenticadores y direccion de contrato)
+frontend/src/app/faucet/faucet.component.ts:generic-api-key:34
+frontend/src/app/manage-passkeys/passkey-providers.ts:generic-api-key:9
+frontend/src/app/manage-passkeys/passkey-providers.ts:generic-api-key:11
+frontend/src/app/manage-passkeys/passkey-providers.ts:generic-api-key:20

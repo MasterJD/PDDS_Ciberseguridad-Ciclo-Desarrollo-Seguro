@@ -1,7 +1,7 @@
 # Política de excepciones para vulnerabilidades intencionales (borrador)
 
 > **Fase 2 del proyecto SSDLC** · Aplicación: OWASP Juice Shop (fork propio)
-> **Estado:** borrador operativo (ampliado en la Fase 3: EX-15 a EX-23) · se consolida en `security/politica-de-bloqueo.md` durante la Fase 7
+> **Estado:** borrador operativo (ampliado en la Fase 3: EX-15 a EX-23, aprobadas) · se consolida en `security/politica-de-bloqueo.md` durante la Fase 7
 > **Base:** [`amenazas.md`](./amenazas.md) y [`trazabilidad.md`](./trazabilidad.md)
 > **Fecha:** 29-nov-2026 · **Responsable:** _17001625_ · **Aprueba:** _17001969_
 
@@ -92,25 +92,39 @@ indicada.
 
 ### 5.1 Ampliación de la Fase 3 (propuestas pendientes de aprobación)
 
-Abiertas el 29-nov-2026 por _17001969_ al ejecutar el SAST. Cada una corresponde a una supresión
-`// nosemgrep: <regla> -- EX-nn` en el código. **Estado `Propuesta`: no es válida hasta que el revisor
-(_17001625_) la cambie a `Vigente` o `Temporal`**; mientras tanto el job `politica-excepciones` falla, que es el
-comportamiento previsto en §3 (regla 1). Análisis de cada hallazgo en
+Abiertas el 29-nov-2026 por _17001969_ al ejecutar el SAST y **aprobadas por el revisor _17001625_** (segunda
+firma, regla 1 de §3). Cada una corresponde a una supresión `// nosemgrep: <regla> -- EX-nn` en el código. Análisis de cada hallazgo en
 [`security/sast/hallazgos-sast.md`](../sast/hallazgos-sast.md).
 
 | ID | Amenaza | Clase | Justificación | Control compensatorio | Estado | Revisión |
 |---|---|---|---|---|---|---|
-| EX-15 | T-04 | B | La inyección SQL de la búsqueda (`routes/search.ts:23`) sostiene los retos de `UNION` y de esquema de base de datos; parametrizarla los elimina | Regla DAST de SQLi sobre `/rest/products/search`; regla propia `jsshop-sql-template-concat` bloquea cualquier consulta nueva con el mismo patrón | Propuesta | 29-may-2027 |
-| EX-16 | T-04 | B | El `eval` del nombre de usuario (`routes/userProfile.ts:65`) es la mecánica del reto de inyección de plantillas del servidor; retirarlo lo elimina. Sigue alcanzable porque `isChallengeEnabled(undefined)` devuelve `true` | Regla propia `jsshop-eval-user-input` bloquea nuevos `eval`; prueba manual autenticada documentada en la Fase 8; instancia sin datos reales ni acceso a Internet | Propuesta | 29-may-2027 |
-| EX-17 | T-04 | D | Falso positivo: el `eval` de `routes/captcha.ts:22` evalúa una expresión formada solo por tres enteros y dos operadores generados en el servidor con `Math.random()`; no interviene ningún dato del usuario | Análisis en `hallazgos-sast.md` §3.5; la regla sigue activa y detecta cualquier otro `eval` | Propuesta | 29-may-2027 |
-| EX-18 | T-06 | B | El listado de `/encryptionkeys` y `/.well-known` y la entrega de archivos de `encryptionkeys/` son la mecánica del reto de claves expuestas | ZAP pasivo sobre ambas rutas; `encryptionkeys/` solo contiene la clave pública | Propuesta | 29-may-2027 |
-| EX-19 | Sin amenaza modelada | B | La redirección controlada por el usuario (`routes/redirect.ts:18`) es la mecánica del reto de redirección sin validar; la allowlist es deliberadamente incompleta | Regla DAST de redirección abierta; se propone añadir una amenaza T-19 al modelo en la revisión de la Fase 8 | Propuesta | 29-may-2027 |
-| EX-20 | T-07 | Temporal | Cookie `token` sin `HttpOnly`, `Secure` ni `SameSite` (`lib/insecurity.ts`, `routes/updateUserProfile.ts`). Se corrige en la Fase 7 como una de las 5 remediaciones; no sostiene ningún reto | ZAP pasivo detecta la cookie sin banderas; regla propia `jsshop-cookie-without-httponly` impide nuevos usos | Propuesta | 15-dic-2026 |
-| EX-21 | Línea base REQ-40 | Temporal | `cors()` abierto a cualquier origen (`server.ts`). Se corrige en la Fase 7 limitando origen y métodos; no sostiene ningún reto | Regla propia `jsshop-cors-allow-all`; ZAP verifica la cabecera `Access-Control-Allow-Origin` | Propuesta | 15-dic-2026 |
-| EX-22 | T-12 | Temporal | `.npmrc` sin `minimum-release-age` (`.npmrc`, `frontend/.npmrc`). Se resuelve en la Fase 4 junto con el lockfile versionado (R-02) | Dependabot y Grype en la Fase 4; revisión manual de nuevas dependencias en cada PR | Propuesta | 15-dic-2026 |
-| EX-23 | T-12 | Temporal | `scripts/package.mjs` genera sumas de verificación MD5 de los artefactos de `npm run package`. No es un control de contraseñas ni se ejecuta en la imagen; se cambia a SHA-256 cuando se toque el empaquetado | El script solo corre en un empaquetado manual local; el pipeline no publica esos artefactos | Propuesta | 15-dic-2026 |
+| EX-15 | T-04 | B | La inyección SQL de la búsqueda (`routes/search.ts:23`) sostiene los retos de `UNION` y de esquema de base de datos; parametrizarla los elimina | Regla DAST de SQLi sobre `/rest/products/search`; regla propia `jsshop-sql-template-concat` bloquea cualquier consulta nueva con el mismo patrón | Vigente | 29-may-2027 |
+| EX-16 | T-04 | B | El `eval` del nombre de usuario (`routes/userProfile.ts:65`) es la mecánica del reto de inyección de plantillas del servidor; retirarlo lo elimina. Sigue alcanzable porque `isChallengeEnabled(undefined)` devuelve `true` | Regla propia `jsshop-eval-user-input` bloquea nuevos `eval`; prueba manual autenticada documentada en la Fase 8; instancia sin datos reales ni acceso a Internet | Vigente | 29-may-2027 |
+| EX-17 | T-04 | D | Falso positivo: el `eval` de `routes/captcha.ts:22` evalúa una expresión formada solo por tres enteros y dos operadores generados en el servidor con `Math.random()`; no interviene ningún dato del usuario | Análisis en `hallazgos-sast.md` §3.5; la regla sigue activa y detecta cualquier otro `eval` | Vigente | 29-may-2027 |
+| EX-18 | T-06 | B | El listado de `/encryptionkeys` y `/.well-known` y la entrega de archivos de `encryptionkeys/` son la mecánica del reto de claves expuestas | ZAP pasivo sobre ambas rutas; `encryptionkeys/` solo contiene la clave pública | Vigente | 29-may-2027 |
+| EX-19 | Sin amenaza modelada | B | La redirección controlada por el usuario (`routes/redirect.ts:18`) es la mecánica del reto de redirección sin validar; la allowlist es deliberadamente incompleta | Regla DAST de redirección abierta; se propone añadir una amenaza T-19 al modelo en la revisión de la Fase 8 | Vigente | 29-may-2027 |
+| EX-20 | T-07 | Temporal | Cookie `token` sin `HttpOnly`, `Secure` ni `SameSite` (`lib/insecurity.ts`, `routes/updateUserProfile.ts`). Se corrige en la Fase 7 como una de las 5 remediaciones; no sostiene ningún reto | ZAP pasivo detecta la cookie sin banderas; regla propia `jsshop-cookie-without-httponly` impide nuevos usos | Temporal | 15-dic-2026 |
+| EX-21 | Línea base REQ-40 | Temporal | `cors()` abierto a cualquier origen (`server.ts`). Se corrige en la Fase 7 limitando origen y métodos; no sostiene ningún reto | Regla propia `jsshop-cors-allow-all`; ZAP verifica la cabecera `Access-Control-Allow-Origin` | Temporal | 15-dic-2026 |
+| EX-22 | T-12 | Temporal | `.npmrc` sin `minimum-release-age` (`.npmrc`, `frontend/.npmrc`). Se resuelve en la Fase 4 junto con el lockfile versionado (R-02) | Dependabot y Grype en la Fase 4; revisión manual de nuevas dependencias en cada PR | Temporal | 15-dic-2026 |
+| EX-23 | T-12 | Temporal | `scripts/package.mjs` genera sumas de verificación MD5 de los artefactos de `npm run package`. No es un control de contraseñas ni se ejecuta en la imagen; se cambia a SHA-256 cuando se toque el empaquetado | El script solo corre en un empaquetado manual local; el pipeline no publica esos artefactos | Temporal | 15-dic-2026 |
 
-Cuando el revisor las apruebe, el estado pasa a `Vigente` (clase B y D) o `Temporal` (las cuatro con fecha 15-dic).
+### 5.2 Ampliación por el escaneo de secretos (propuestas pendientes de aprobación)
+
+Abiertas el 29-nov-2026 por _17001969_ tras ejecutar gitleaks 8.30.1 por primera vez. Las huellas están en
+`.gitleaksignore`. **Estado `Propuesta`: requieren la firma de _17001625_** (regla 1 de §3). No hay supresiones de
+código asociadas, así que el job `politica-excepciones` no depende de ellas.
+
+| ID | Amenaza | Clase | Justificación | Control compensatorio | Estado | Revisión |
+|---|---|---|---|---|---|---|
+| EX-24 | T-15 | B | `data/static/users.yml` (contraseñas y secreto TOTP) y `routes/login.ts:64-65` contienen las credenciales de las cuentas de demostración que sostienen los retos de inicio de sesión | Instancia sin datos reales ni expuesta a Internet; las cuentas son ficticias; gitleaks sigue vigilando el resto del repositorio | Propuesta | 29-may-2027 |
+| EX-25 | T-15 | D | Falsos positivos: `passkey-providers.ts` son AAGUID públicos de autenticadores y `faucet.component.ts` es una dirección de contrato público; ninguno es un secreto | Análisis en `hallazgos-sast.md` §4; las huellas están acotadas a archivo, regla y línea | Propuesta | 29-may-2027 |
+
+**Alcance (decisión D-22).** Los 64 hallazgos de `test/` y `*.spec.ts` (tokens JWT y contraseñas de las pruebas)
+se excluyen por ruta en `.gitleaks.toml` porque no forman parte de la imagen desplegada. Es el mismo criterio de
+`.semgrepignore`. La regla 4 de §3 pide ámbito mínimo; aquí se excluye una categoría de archivos, no una
+regla, y el revisor debe confirmarlo al firmar.
+
+Estado tras la aprobación: `Vigente` EX-15 a EX-19 (clase B y D) y `Temporal` EX-20 a EX-23 (fecha de cierre 15-dic-2026).
 
 Ninguna excepción de clase B cubre T-09, T-13 ni T-14: esos controles se corrigen y **bloquean** el pipeline,
 porque no afectan a ningún reto. T-12 solo tiene excepciones temporales (EX-22 y EX-23), con fecha de cierre.
@@ -148,7 +162,7 @@ justificación. No se usa para silenciar una dependencia sin análisis.
 |---|---|---|
 | Semgrep | `// nosemgrep: <rule-id> -- EX-nn` en la línea anterior al hallazgo | Solo con EX vigente; lo comprueba `scripts/check-semgrep-exceptions.mjs` desde la Fase 3 |
 | CodeQL | *dismiss alert* en la pestaña Security con motivo y enlace a EX | Solo con EX vigente |
-| gitleaks | `.gitleaks.toml` con *allowlist* por huella del secreto | Solo para EX-13 y EX-14 |
+| gitleaks | `.gitleaksignore` con la huella `archivo:regla:línea` y `.gitleaks.toml` para el alcance | Solo para EX-13, EX-14, EX-24 y EX-25 |
 | Grype | `.grype.yaml` con `ignore` y fecha de caducidad | Solo con VEX asociado |
 | ZAP | `.zap/rules.tsv` con `IGNORE` y comentario EX-nn | Solo para amenazas de clase B |
 

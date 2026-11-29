@@ -15,9 +15,9 @@
 | Reglas propias de Semgrep | `.semgrep/rules/juice-shop.yml` | 9 reglas ligadas a las amenazas del modelo (T-01, T-02, T-04, T-07, T-16, T-18) |
 | Pruebas de las reglas | `.semgrep/tests/juice-shop.ts` | 8 reglas con casos `ruleid` y `ok`; `semgrep --test` forma parte del gate |
 | Alcance del análisis | `.semgrepignore` | Excluye dependencias, `test/`, `cypress/`, traducciones y los casos de prueba de las reglas |
-| Configuración de secretos | `.gitleaks.toml` | Reglas por defecto de gitleaks y la lista de permitidos de EX-13 y EX-14 |
+| Configuración de secretos | `.gitleaks.toml` y `.gitleaksignore` | Reglas por defecto, exclusión de fixtures de pruebas y huellas permitidas (EX-13, EX-14, EX-24, EX-25) |
 | Verificador de excepciones | `scripts/check-semgrep-exceptions.mjs` | Falla si una supresión `nosemgrep` no cita una `EX-nn` vigente |
-| Excepciones | `security/threat-model/excepciones.md` §5.1 | EX-15 a EX-23, en estado `Propuesta` hasta la aprobación del revisor |
+| Excepciones | `security/threat-model/excepciones.md` §5.1 | EX-15 a EX-23, aprobadas por el revisor |
 
 **Herramientas y versiones fijas**
 
@@ -167,7 +167,7 @@ Cualquier uso fuera de este entorno local requiere generar un par nuevo.
 | Reglas | `jsshop-eval-user-input` (propia), `code-string-concat` (registro) |
 | Amenaza / requisito | T-04 (inyección) · REQ-14 |
 | Clasificación | **Verdadero positivo**, alta |
-| Excepción | EX-16 (clase B, propuesta) |
+| Excepción | EX-16 (clase B, vigente) |
 
 **Causa.** Si el nombre de usuario coincide con `#{(.*)}`, el código extrae el texto interior y lo ejecuta con
 `eval(code)`. El nombre lo fija el propio usuario en `POST /profile`, así que es ejecución de código del lado del
@@ -212,7 +212,7 @@ validar el contenido. Referencia:
 | Regla | `jsshop-eval-user-input` (propia) |
 | Amenaza / requisito | T-04 |
 | Clasificación | **Falso positivo** |
-| Excepción | EX-17 (clase D, propuesta) |
+| Excepción | EX-17 (clase D, vigente) |
 
 **Causa del falso positivo.** `eval(expression)` evalúa una cadena que se construye en las líneas 12–21 con tres
 enteros de `Math.random()` (1 a 10) y dos operadores tomados de la lista fija `['*', '+', '-']`. Ningún dato de
@@ -242,21 +242,36 @@ la construcción de la expresión. Por eso la excepción es de clase D y la regl
 
 ## 4. Secretos (gitleaks)
 
-**Estado: configurado, no ejecutado localmente.** No se pudo instalar gitleaks en la máquina del autor; la
-primera ejecución real ocurrirá en el job `secretos` del primer PR. Lo que sí se comprobó:
+**Estado: ejecutado localmente con gitleaks 8.30.1 (29-nov-2026).** Con las reglas por defecto y sin lista de
+permitidos, el árbol de trabajo da **74 hallazgos** y el historial completo (`--log-opts="--all"`) da 146 entradas
+(las mismas huellas repetidas por commit y la numeración anterior de líneas).
 
-| Comprobación | Resultado |
+| Grupo | Hallazgos | Clasificación | Tratamiento |
+|---|---:|---|---|
+| Fixtures de pruebas: `test/` y `*.spec.ts` (JWT y contraseñas de ejemplo) | 64 | No se despliegan | Exclusión por ruta en `.gitleaks.toml` (D-22) |
+| `data/static/users.yml` (2 contraseñas y 1 secreto TOTP) y `routes/login.ts:65` | 4 | Credenciales de demostración, intencionales | EX-24 (huellas en `.gitleaksignore`) |
+| `lib/insecurity.ts:22` clave privada RSA | 1 | **Verdadero positivo**, crítico | EX-13 / EX-14 temporales |
+| `passkey-providers.ts` (×3) y `faucet.component.ts` | 4 | **Falsos positivos**: AAGUID y dirección de contrato públicos | EX-25 |
+| `reports/semgrep.sarif` | 1 | Salida local ignorada por Git (contiene el texto de la clave) | Exclusión por ruta |
+
+**Resultado verificado con la configuración final**
+
+| Comando | Resultado |
 |---|---|
-| Archivos versionados con `BEGIN ... PRIVATE KEY` | Solo `lib/insecurity.ts` (más una mención textual en `samm-inicial.md`, sin cuerpo de clave) |
-| Patrones de tokens conocidos (`AKIA...`, `ghp_...`, `xox*-`) en el árbol | Sin coincidencias |
-| `.env` en `.gitignore` | Sí |
-| Detección de las claves embebidas por Semgrep (`jsshop-embedded-private-key`, `hardcoded-jwt-secret`) | `lib/insecurity.ts:21` y `:54` |
+| `gitleaks dir . --config .gitleaks.toml` | `no leaks found` |
+| `gitleaks git --config .gitleaks.toml --log-opts="--all"` | `no leaks found` |
+| Mismo `dir` con un archivo que contiene una clave `AKIA...` falsa | `leaks found: 1`; archivo retirado |
 
-**Limitación de `.gitleaks.toml`.** La lista de permitidos cubre el archivo `lib/insecurity.ts` completo, no la
-huella exacta del secreto como pide la política (§8 de `excepciones.md`). La huella solo se conoce tras la primera
-ejecución de gitleaks. Cuando exista, hay que sustituir la ruta por `fingerprints = [...]`. Mientras tanto, un
-secreto **nuevo** dentro de ese mismo archivo no se detectaría con gitleaks; lo cubre la regla propia
-`jsshop-hardcoded-hmac-key` y la revisión del PR.
+**Huellas.** El formato de esta versión es `archivo:regla:línea` (el campo `Commit` sale vacío en 8.30.1). Por eso
+hay dos huellas para la clave RSA: línea 21 (commits anteriores) y línea 22 (tras añadir el comentario `nosemgrep`).
+**Si se insertan o quitan líneas en un archivo con huella, hay que regenerarla**; si no, el gate fallará con un
+falso hallazgo. Para regenerar: ejecutar gitleaks con un `.gitleaks.toml` mínimo (`[extend] useDefault = true`) y
+copiar la huella de cada hallazgo que siga siendo legítimo.
+
+**Un secreto nuevo en un archivo con huella sí se detecta**, porque la huella incluye la línea. Es mejor que la
+lista por archivo completo que se usó en el borrador.
+
+**Pendiente de la firma del revisor:** EX-24 y EX-25, y confirmar D-22 (exclusión de pruebas).
 
 ---
 
@@ -285,7 +300,7 @@ PR de `stage` hacia `main`:
 |---|---|
 | `sast_03-actions_run.png` | Ejecución del workflow `devsecops` con los tres jobs |
 | `sast_04-code_scanning.png` | Pestaña *Security → Code scanning* con el SARIF de Semgrep |
-| `sast_05-gate_failure.png` | Un job rojo por una supresión sin aprobar (esperado hasta que el revisor apruebe EX-15 a EX-23) |
+| `sast_05-gate_failure.png` | Opcional: un job rojo provocado a propósito con una supresión sin excepción |
 
 ---
 
@@ -293,8 +308,7 @@ PR de `stage` hacia `main`:
 
 | Tema | Detalle | Responsable |
 |---|---|---|
-| Aprobación de EX-15 a EX-23 | Cambiar el estado en `excepciones.md` a `Vigente` o `Temporal`; hasta entonces `politica-excepciones` falla | 17001625 |
-| Primera ejecución de gitleaks | Ajustar `.gitleaks.toml` a huella; confirmar nombres de regla | 17001969 |
+| Aprobación de EX-24 y EX-25 y de D-22 | Cambiar el estado en `excepciones.md` | 17001625 |
 | Protección de `main` con estos checks obligatorios | Fase 7: no se activa ahora para no bloquear el PR de la propia fase | Equipo |
 | Hallazgos de registro cambiantes | `p/owasp-top-ten` y similares se descargan en cada ejecución; una regla nueva puede abrir un hallazgo inesperado. La versión de Semgrep sí está fija | Equipo |
 | Reglas propias sobre `frontend/` | El análisis cubre el backend y los scripts; el código Angular se cubre solo con los rulesets del registro | Equipo |
@@ -309,7 +323,8 @@ PR de `stage` hacia `main`:
 - [x] Umbrales de bloqueo documentados (§2) y probados con un hallazgo nuevo (código de salida 1).
 - [x] Análisis de 5 hallazgos con clasificación (4 verdaderos positivos, 1 falso positivo) y causa.
 - [x] Cada supresión cita una excepción `EX-nn` y un verificador la comprueba.
-- [ ] gitleaks ejecutado y `.gitleaks.toml` ajustado a la huella del secreto.
+- [x] gitleaks ejecutado y configuración ajustada a huellas (`.gitleaksignore`).
 - [ ] Capturas de la extensión de VS Code de ambos integrantes.
 - [ ] Primera ejecución del pipeline en GitHub con capturas de Actions y Code scanning.
-- [ ] Aprobación del revisor de EX-15 a EX-23.
+- [x] Aprobación del revisor de EX-15 a EX-23.
+- [ ] Aprobación del revisor de EX-24, EX-25 y D-22.
