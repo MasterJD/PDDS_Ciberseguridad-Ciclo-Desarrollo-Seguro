@@ -11,6 +11,7 @@ export function serveQuarantineFiles () {
     const file = params.file
 
     if (!file.includes('/')) {
+      // nosemgrep: express-res-sendfile -- EX-05
       res.sendFile(path.resolve('ftp/quarantine/', file))
     } else {
       res.status(403)

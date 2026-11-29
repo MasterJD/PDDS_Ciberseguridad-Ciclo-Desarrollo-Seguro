@@ -11,6 +11,7 @@ export function serveLogFiles () {
     const file = params.file
 
     if (!file.includes('/')) {
+      // nosemgrep: express-res-sendfile -- EX-05
       res.sendFile(path.resolve('logs/', file))
     } else {
       res.status(403)

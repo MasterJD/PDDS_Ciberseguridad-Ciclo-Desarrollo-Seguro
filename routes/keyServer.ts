@@ -11,6 +11,7 @@ export function serveKeyFiles () {
     const file = params.file
 
     if (!file.includes('/')) {
+      // nosemgrep: express-res-sendfile -- EX-18
       res.sendFile(path.resolve('encryptionkeys/', file))
     } else {
       res.status(403)

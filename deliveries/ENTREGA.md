@@ -6,7 +6,7 @@
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
 > **Última actualización:** 29-nov-2026
-> **Estado global:** base limpia preparada · Fase 0 completada con evidencia · Fase 2 completada · Fase 1 en curso (1 de 4 documentos) · Fases 3–8 no iniciadas
+> **Estado global:** base limpia preparada · Fase 0 completada con evidencia · Fase 2 completada · Fase 1 en curso (1 de 4 documentos) · Fase 3 implementada, pendiente de capturas y de aprobación del revisor · Fases 4–8 no iniciadas
 
 ---
 
@@ -59,10 +59,10 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 
 | Fase | Entregable | Artefactos | Estado | Evidencia / enlace | Responsable | Fecha |
 |---|---|---|---|---|---|---|
-| 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md`, `deliveries/evidence/` | Completada | `9eb88dc` (rama `stage`) | 17001625 | 18-nov-2026 |
+| 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md`, `deliveries/evidence/` | Completada | `9eb88dc` (rama `stage`); verificada el 29-nov | 17001625 | 18-nov-2026 |
 | 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/requisitos-asvs.md` | En curso | 40 requisitos con estado inicial y verificación (1 de 4 documentos) | 17001625 | 29-nov-2026 |
 | 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | Completada | 18 amenazas, 6/6 STRIDE, 36 celdas y 16 flujos | 17001625 | 29-nov-2026 |
-| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, workflow | No iniciada | — | — | — |
+| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | En curso | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); pendiente: gitleaks, capturas y aprobación de EX-15 a EX-23 | 17001969 (revisor 17001625) | 29-nov-2026 |
 | 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/` | No iniciada | — | — | — |
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/` | No iniciada | — | — | — |
 | 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/` | No iniciada | — | — | — |
@@ -138,6 +138,14 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 2 | 29-nov | `deliveries/evidence/threat_model_dfd.png` | Exportación PNG del DFD desde Threat Dragon 2.6.2 | Modelo importado y dibujado: 36 celdas, 18 amenazas, 0 errores de consola |
 | 2 | 29-nov | `deliveries/evidence/OWASP Threat Dragon.pdf` | Informe del registro de amenazas exportado desde Threat Dragon | 18 amenazas con elemento, severidad y mitigación |
 | 1 | 29-nov | `security/diseno/requisitos-asvs.md` | 40 requisitos ASVS 4.0.3 con estado inicial, evidencia y mapeo a amenazas | 3 cumplen, 15 parciales, 19 no cumplen, 3 no verificables |
+| 3 | 29-nov | `.semgrep/rules/juice-shop.yml` | 9 reglas propias (hash débil, claves embebidas, SQL por plantilla, XXE, SSRF, cookie, CORS, `eval`) con amenaza, ASVS y CWE en `metadata` | `semgrep --test`: 8/8; la novena (`generic`) se valida con el escaneo completo |
+| 3 | 29-nov | `.semgrep/tests/juice-shop.ts`, `.semgrepignore` | Casos `ruleid`/`ok` de cada regla y alcance del análisis | Excluye `test/`, `cypress/`, dependencias y traducciones |
+| 3 | 29-nov | `.github/workflows/devsecops.yml` | Jobs `secretos`, `sast` y `politica-excepciones`; PR hacia `main`; `contents: read`; acciones por SHA; sin `\|\| true` | YAML válido; `grep` sin `continue-on-error`. **Aún no ejecutado en GitHub** |
+| 3 | 29-nov | `.gitleaks.toml` | Reglas por defecto + lista de permitidos de `lib/insecurity.ts` (EX-13/EX-14) | **No ejecutado localmente**: no se pudo instalar gitleaks; ajustar a huella tras el primer run |
+| 3 | 29-nov | `scripts/check-semgrep-exceptions.mjs` | Verifica que cada `nosemgrep` cite una `EX-nn` vigente o temporal y no caducada | 27 supresiones leídas; falla mientras EX-15 a EX-23 estén en `Propuesta` (esperado) |
+| 3 | 29-nov | 17 archivos de código y configuración | 27 comentarios `// nosemgrep: <regla> -- EX-nn` en la línea anterior a cada hallazgo | Escaneo local: código de salida 0 con supresiones; 1 al añadir un `md5` sin excepción |
+| 3 | 29-nov | `security/sast/hallazgos-sast.md` | Configuración, umbrales G3-1 a G3-5, resultados, análisis de 5 hallazgos y pendientes | 31 hallazgos, 27 sitios; H-1 a H-4 verdaderos positivos y H-5 falso positivo |
+| 3 | 29-nov | `security/threat-model/excepciones.md` §5.1 | EX-15 a EX-23 (5 de clase B/D, 4 temporales al 15-dic) y clase D de falso positivo | Estado `Propuesta`: requiere la firma de 17001625 |
 
 ---
 
@@ -162,6 +170,10 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-15 | Google OAuth y RPC Web3 quedan fuera de alcance, marcados en el modelo con `outOfScope` y motivo | Eliminarlos del DFD | No hay ruta ni interfaz de login con Google, y las mecánicas de NFT están deshabilitadas al vaciar `challenges.yml`. Se conservan para no romper la numeración F1–F16 de la Fase 1 |
 | D-16 | Fase 2 ejecutada antes de la Fase 1 | Completar el diseño primero | El modelo de amenazas fija el DFD canónico (TB1–TB4, F1–F16); la Fase 1 lo reutiliza en `security/diseno/dfd.md` en lugar de dibujar dos diagramas que podrían divergir |
 | D-17 | Las vulnerabilidades intencionales se tratan con excepciones aprobadas, no con supresiones sueltas | Desactivar reglas del escáner | Cada excepción exige amenaza, justificación, control compensatorio, dos firmas y fecha de revisión; una supresión sin `EX-nn` rompe el job de política |
+| D-18 | El SAST bloquea por cualquier hallazgo no suprimido, sin filtrar por severidad; lo aceptado se suprime en línea con `EX-nn` | Filtrar por severidad (`--severity ERROR`); `--baseline-commit` solo para hallazgos nuevos | Un filtro por severidad oculta hallazgos sin dejar rastro y una línea base no obliga a decidir sobre el código existente. La excepción firmada es la única vía, como exige D-17 |
+| D-19 | Las excepciones nuevas de la Fase 3 entran como `Propuesta` y no valen hasta la firma del revisor | Marcarlas `Vigente` desde el autor | Es la regla de dos firmas de la política; el job `politica-excepciones` lo hace cumplir |
+| D-20 | Se añade la clase D (falso positivo verificado) a la política de excepciones | Tratar el falso positivo como clase B | Un falso positivo no es un riesgo aceptado: exige un análisis escrito y se reevalúa si cambia el código |
+| D-21 | Reglas del registro de Semgrep sin fijar a una versión; solo se fija la versión de la herramienta | Copiar las reglas al repositorio | Las reglas del registro no se redistribuyen; el riesgo de una regla nueva queda anotado en `hallazgos-sast.md` §7 |
 
 ---
 
@@ -178,6 +190,9 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | R-07 | Falta de tiempo para las 8 fases | Alto | Priorizar Fases 0–2 y pipeline mínimo; plantillas ya listas |
 | R-08 | `i18n/*.json` (traducciones del backend) no se versionan, por regla de upstream | Bajo | `routes/languages.ts` degrada con una advertencia y usa la traducción del frontend; se recuperan desde Crowdin si se necesita multilenguaje |
 | R-09 | `routes/privacyPolicyProof.ts` sirve `thank-you.jpg`, que no existe en el repositorio | Bajo | Responde con error si se invoca; retirar la ruta o añadir el recurso si algún día se reactiva el reto asociado |
+| R-10 | El `eval` de `routes/userProfile.ts` sigue activo con el catálogo de retos vacío, porque `isChallengeEnabled(undefined)` devuelve `true` | Alto | Documentado en H-3 y EX-16; decidir en la Fase 7 si se retira o se acepta |
+| R-11 | gitleaks no se ha ejecutado y su lista de permitidos cubre un archivo, no una huella | Medio | Primera ejecución en el PR de la Fase 3; sustituir por huella (EX-13/EX-14) |
+| R-12 | EX-15 a EX-23 sin aprobar: el job `politica-excepciones` falla hasta la firma | Medio | Revisión de 17001625 en el PR; no se desactiva el gate |
 
 ---
 
@@ -195,6 +210,12 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | API de retos | `GET /api/Challenges` | OK · 200 con `data: []` | 17-nov |
 | Versión de aplicación | `GET /rest/admin/application-version` | OK · 200 | 17-nov |
 | Archivos a versionar | `git add -A -n` | OK · 1193 archivos; sin `context/`, `node_modules/`, `build/`, `frontend/dist/` ni artefactos | 17-nov |
+| Escaneo SAST local (Semgrep 1.136.0) | `semgrep scan --error --config .semgrep/rules --config p/owasp-top-ten --config p/nodejs --config p/typescript --config p/secrets .` | 157 reglas, 546 archivos, 31 hallazgos, todos suprimidos con `EX-nn`; código de salida 0 | 29-nov |
+| Prueba negativa del gate | Mismo comando con un archivo `md5` nuevo sin excepción | Código de salida 1, 1 hallazgo; archivo retirado | 29-nov |
+| Pruebas de reglas propias | `semgrep --test --config .semgrep/rules .semgrep/tests` | 8/8 | 29-nov |
+| Verificación de excepciones | `node scripts/check-semgrep-exceptions.mjs` | 27 supresiones, 23 excepciones; falla por EX-15 a EX-23 en `Propuesta` (esperado) | 29-nov |
+| Verificación cruzada de Fases 0 y 2 | Recuento sobre `juice-shop.tm.json`, `requisitos-asvs.md` y capturas | 36 celdas, 18 amenazas, 6/6 STRIDE, 16 flujos, 14 excepciones iniciales; ASVS 3/15/19/3; capturas coinciden | 29-nov |
+
 
 > **Requisito de entorno:** Angular 22 exige Node `^22.22.3 || ^24.15.0 || >=26.0.0`. Con Node 22.14 el
 > `ng build` se detiene por comprobación de versión; en la verificación se usó Node 24.22.3. El backend
@@ -212,7 +233,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 | Herramienta | Uso | Archivos afectados | Revisado por el equipo |
 |---|---|---|---|
 | Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md` | `deliveries/ENTREGA.md`, `README.md`, limpieza de base | Pendiente de revisión |
-| — | — | — | — |
+| Asistente de IA (Claude Code) | Fase 3: reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `security/sast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
 
 > Completar con cualquier otra herramienta usada (Copilot, ChatGPT, etc.). El equipo debe poder explicar
 > cada diagrama, requisito y amenaza sin depender del asistente.
@@ -231,7 +252,8 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
    `security/diseno/requisitos-asvs.md` (40 requisitos con estado inicial y verificación).
 6. Completar la Fase 1 con los tres documentos restantes: `arquitectura.md`, `dfd.md` (reutiliza
    `amenazas.md` §3.3) y `clasificacion-datos.md`.
-7. Iniciar Fase 3 (secretos + SAST) y Fase 4 (SBOM + SCA) en un único workflow.
+7. ~~Iniciar Fase 3 (secretos + SAST)~~ Implementada (ver `security/sast/hallazgos-sast.md`). Falta: capturas de VS Code, ejecutar gitleaks, primer run del workflow y la firma de EX-15 a EX-23.
+7b. Iniciar Fase 4 (SBOM + SCA) añadiendo jobs al mismo workflow.
 8. Preparar el documento técnico PDF (15–25 p.) y el ensayo de defensa.
 
 ---
@@ -242,7 +264,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 |---|---:|---|---|
 | Diseño y requisitos | 3 | `security/diseno/` (Fase 1) | En curso |
 | Modelo de amenazas | 3 | `security/threat-model/` (Fase 2) | Completada |
-| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | Pendiente |
+| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | En curso (secretos y SAST) |
 | Guardrails y política | 2 | `security/politica-de-bloqueo.md` (Fase 7) | Pendiente |
 | Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | Pendiente |
 | Plan de pentest y madurez | 2 | `security/pentest-plan.md` + `samm-final.md` (Fase 8) | Pendiente |
@@ -258,7 +280,7 @@ y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
 | Archivo | Contenido | Estado |
 |---|---|---|
 | `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | Listo |
-| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y pestaña Actions) | Listo |
+| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: pendientes `sast_01` a `sast_05`) | En curso |
 | `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | Pendiente |
 | `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | Pendiente |
 

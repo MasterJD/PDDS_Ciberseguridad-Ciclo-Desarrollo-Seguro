@@ -1,0 +1,315 @@
+# Seguridad del código — secretos y SAST
+
+> **Fase 3 del proyecto SSDLC** · Aplicación: OWASP Juice Shop (fork propio)
+> **Base analizada:** rama `stage`, commit `4b86ff1` · **Fecha:** 29-nov-2026
+> **Responsable:** _17001969_ · **Revisor:** _17001625_
+> **Documento de seguimiento:** [`deliveries/ENTREGA.md`](../../deliveries/ENTREGA.md)
+
+---
+
+## 1. Qué se implementó
+
+| Componente | Archivo | Función |
+|---|---|---|
+| Workflow | `.github/workflows/devsecops.yml` | Jobs `secretos`, `sast` y `politica-excepciones` en cada PR hacia `main` |
+| Reglas propias de Semgrep | `.semgrep/rules/juice-shop.yml` | 9 reglas ligadas a las amenazas del modelo (T-01, T-02, T-04, T-07, T-16, T-18) |
+| Pruebas de las reglas | `.semgrep/tests/juice-shop.ts` | 8 reglas con casos `ruleid` y `ok`; `semgrep --test` forma parte del gate |
+| Alcance del análisis | `.semgrepignore` | Excluye dependencias, `test/`, `cypress/`, traducciones y los casos de prueba de las reglas |
+| Configuración de secretos | `.gitleaks.toml` | Reglas por defecto de gitleaks y la lista de permitidos de EX-13 y EX-14 |
+| Verificador de excepciones | `scripts/check-semgrep-exceptions.mjs` | Falla si una supresión `nosemgrep` no cita una `EX-nn` vigente |
+| Excepciones | `security/threat-model/excepciones.md` §5.1 | EX-15 a EX-23, en estado `Propuesta` hasta la aprobación del revisor |
+
+**Herramientas y versiones fijas**
+
+| Herramienta | Versión | Rulesets |
+|---|---|---|
+| Semgrep OSS | 1.136.0 | `.semgrep/rules`, `p/owasp-top-ten`, `p/nodejs`, `p/typescript`, `p/secrets` |
+| gitleaks | 8.30.1 (suma SHA-256 verificada en el job) | Reglas por defecto + `.gitleaks.toml` |
+
+Las acciones de terceros están fijadas por SHA de commit (`actions/checkout`, `actions/setup-python`,
+`actions/setup-node`, `actions/upload-artifact`, `github/codeql-action/upload-sarif`). El token usa
+`permissions: contents: read`; solo el job `sast` añade `security-events: write` para publicar el SARIF.
+
+---
+
+## 2. Umbrales de bloqueo
+
+| Gate | Job | Condición que bloquea | Mecanismo |
+|---|---|---|---|
+| G3-1 | `secretos` | Cualquier secreto en el árbol de trabajo | `gitleaks dir . --exit-code 1` |
+| G3-2 | `secretos` | Cualquier secreto en el historial, salvo EX-14 | `gitleaks git . --exit-code 1` |
+| G3-3 | `sast` | Una regla propia deja de detectar su caso de prueba | `semgrep --test` |
+| G3-4 | `sast` | Cualquier hallazgo de Semgrep sin `nosemgrep ... -- EX-nn` | `semgrep scan --error` (código de salida 1) |
+| G3-5 | `politica-excepciones` | Supresión sin `EX-nn`, con `EX-nn` inexistente, no aprobada o caducada | `node scripts/check-semgrep-exceptions.mjs` |
+
+No hay `|| true` ni `continue-on-error` en ningún paso. Los pasos de subida de artefactos y de SARIF usan
+`if: always()` para publicar el reporte aunque el gate falle; no son gates.
+
+**Severidad.** El gate no distingue severidad: toda regla activa bloquea. Es deliberado, porque la política de
+excepciones (§3 de `excepciones.md`) exige que lo aceptado quede escrito y firmado, no que se filtre por nivel.
+
+**Cómo se comportan las excepciones.** Un hallazgo aceptado se suprime con un comentario en la línea anterior:
+
+```ts
+// nosemgrep: jsshop-sql-template-concat, express-sequelize-injection -- EX-01
+models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' ...
+```
+
+Semgrep deja de reportarlo; `check-semgrep-exceptions.mjs` exige que `EX-01` esté `Vigente` o `Temporal` y no
+caducada. Una supresión sin excepción, o con una excepción en estado `Propuesta`, rompe el build.
+
+---
+
+## 3. Resultados
+
+### 3.1 Ejecución local verificada (29-nov-2026)
+
+| Medida | Valor |
+|---|---:|
+| Reglas ejecutadas | 157 (9 propias + 148 del registro) |
+| Archivos analizados | 546 |
+| Hallazgos totales (antes de suprimir) | 31 |
+| De reglas propias | 16 |
+| De reglas del registro | 15 |
+| Sitios distintos en el código | 27 |
+| Hallazgos sin suprimir tras registrar las excepciones | 0 |
+
+Los 31 hallazgos son 27 sitios porque dos líneas las detectan a la vez una regla propia y una del registro
+(`routes/login.ts:34` y `routes/search.ts:23`) y `lib/xml.ts:35` activa dos opciones de libxml en la misma línea.
+
+**Prueba negativa del gate.** Con el árbol suprimido, `semgrep scan --error` termina con código **0**. Al añadir
+un archivo con `crypto.createHash('md5')` sin excepción, termina con código **1** (1 hallazgo). El archivo de
+prueba se eliminó después; no está en el repositorio.
+
+**Pruebas de las reglas.** `semgrep --test` informa `8/8: All tests passed`. La novena regla
+(`jsshop-embedded-private-key`) usa el lenguaje `generic` y no admite casos de prueba con este formato; se
+comprueba con el escaneo completo, donde detecta `lib/insecurity.ts:21`.
+
+### 3.2 Distribución por regla
+
+| Regla | Origen | Hallazgos | Amenaza |
+|---|---|---:|---|
+| `jsshop-embedded-private-key` | propia | 1 | T-02 |
+| `jsshop-hardcoded-hmac-key` | propia | 2 | T-02 |
+| `hardcoded-jwt-secret` | registro | 1 | T-02 |
+| `jsshop-weak-password-hash` | propia | 2 | T-01 |
+| `jsshop-sql-template-concat` | propia | 2 | T-04 |
+| `express-sequelize-injection` | registro | 2 | T-04 |
+| `jsshop-eval-user-input` | propia | 2 | T-04 |
+| `code-string-concat` | registro | 1 | T-04 |
+| `jsshop-xxe-libxml-noent` | propia | 2 | T-16 |
+| `jsshop-ssrf-fetch-user-url` | propia | 1 | T-18 |
+| `jsshop-cookie-without-httponly` | propia | 2 | T-07 |
+| `jsshop-cors-allow-all` | propia | 2 | REQ-40 |
+| `express-res-sendfile` | registro | 4 | T-06 |
+| `express-check-directory-listing` | registro | 4 | T-06 |
+| `express-open-redirect` | registro | 1 | sin amenaza |
+| `npm-missing-minimum-release-age` | registro | 2 | T-12 |
+
+### 3.3 Los cinco hallazgos más relevantes
+
+Las líneas citadas son las del commit `4b86ff1`, previas a insertar los comentarios `nosemgrep` (cada supresión desplaza el código una línea). Criterio de selección: amenaza crítica del modelo (I×P ≥ 16), alcanzabilidad desde Internet y utilidad para
+ilustrar un verdadero positivo y un falso positivo. Cada análisis se hizo leyendo el código; **no se ejecutó
+ninguna explotación** contra la aplicación.
+
+#### H-1 · Inyección SQL en el login — verdadero positivo
+
+| Campo | Valor |
+|---|---|
+| Ubicación | `routes/login.ts:34` |
+| Reglas | `jsshop-sql-template-concat` (propia), `express-sequelize-injection` (registro) |
+| Amenaza / requisito | T-04 · REQ-14, REQ-16 |
+| Clasificación | **Verdadero positivo**, crítica (I 5 × P 5 = 25) |
+| Excepción | EX-01 (clase B, vigente) |
+
+**Causa.** `req.body.email` se interpola dentro de la plantilla SQL: `WHERE email = '${req.body.email || ''}'`.
+No hay consulta parametrizada ni validación; cualquier cadena con una comilla cambia la sentencia. El hash de la
+contraseña sí pasa por `security.hash`, pero el correo llega sin tratar. Ambas reglas coinciden de forma
+independiente, lo que refuerza la confianza.
+
+**Alcanzabilidad.** `POST /rest/user/login` es público (flujo F5, frontera TB1→TB2).
+
+**Corrección recomendada.** `models.sequelize.query('... WHERE email = :email AND password = :hash ...', { replacements })`
+o `UserModel.findOne({ where })`. Referencia:
+[Query Parameterization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html).
+No se aplica aquí porque eliminaría la mecánica del taller (política §5.5 de la guía).
+
+#### H-2 · Clave privada RSA y claves HMAC embebidas — verdadero positivo
+
+| Campo | Valor |
+|---|---|
+| Ubicación | `lib/insecurity.ts:21` (clave RSA), `:41–42`, `:54`, `:150` |
+| Reglas | `jsshop-embedded-private-key`, `jsshop-hardcoded-hmac-key`, `hardcoded-jwt-secret` |
+| Amenaza / requisito | T-02, T-15 · REQ-09, REQ-10, REQ-20 |
+| Clasificación | **Verdadero positivo**, crítica (I 5 × P 4 = 20) |
+| Excepción | EX-13 y EX-14 (temporales, 15-dic-2026) |
+
+**Causa.** La clave privada RSA es una constante del módulo y firma todos los JWT (`jwt.sign(user, privateKey,
+{ expiresIn: '6h', algorithm: 'RS256' })`). Quien lea el repositorio, que es público, puede forjar un token de
+cualquier usuario o rol. La clave HMAC de `hmac()` es un literal, y el token *deluxe* (`line 150`) se firma con la
+misma clave privada. Tres reglas distintas señalan el mismo origen.
+
+**Alcanzabilidad.** Total: no requiere acceso a la aplicación en ejecución; basta el código.
+
+**Corrección recomendada.** Mover las claves a un fixture de pruebas y leerlas del entorno; rotarlas; verificar
+`kid` y *claims*. Referencia:
+[Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html).
+Es una de las remediaciones previstas para la Fase 7 y por eso la excepción es temporal.
+
+**Nota sobre el historial.** La clave ya está en el historial de Git; moverla del código no la invalida.
+Cualquier uso fuera de este entorno local requiere generar un par nuevo.
+
+#### H-3 · `eval` sobre el nombre de usuario — verdadero positivo, alcanzable
+
+| Campo | Valor |
+|---|---|
+| Ubicación | `routes/userProfile.ts:65` |
+| Reglas | `jsshop-eval-user-input` (propia), `code-string-concat` (registro) |
+| Amenaza / requisito | T-04 (inyección) · REQ-14 |
+| Clasificación | **Verdadero positivo**, alta |
+| Excepción | EX-16 (clase B, propuesta) |
+
+**Causa.** Si el nombre de usuario coincide con `#{(.*)}`, el código extrae el texto interior y lo ejecuta con
+`eval(code)`. El nombre lo fija el propio usuario en `POST /profile`, así que es ejecución de código del lado del
+servidor (CWE-95) con los privilegios del proceso de Node.
+
+**Alcanzabilidad.** Hallazgo con matiz que importa para la defensa. El bloque está protegido por
+`utils.isChallengeEnabled(challenges.usernameXssChallenge)`. Al vaciar `challenges.yml` ese reto es `undefined`
+y `getChallengeEnablementStatus` devuelve `enabled: true` cuando `challenge?.disabledEnv` no existe
+(`lib/utils.ts:198`). **El código vulnerable sigue activo aunque el catálogo esté vacío.** Requiere sesión iniciada
+(`req.cookies.token`), de modo que el riesgo es de un usuario autenticado, no anónimo.
+
+**Corrección recomendada.** Eliminar `eval` y tratar el nombre como texto; escapar la salida del renderizado.
+Referencia:
+[Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html).
+
+#### H-4 · SSRF en la imagen de perfil por URL — verdadero positivo
+
+| Campo | Valor |
+|---|---|
+| Ubicación | `routes/profileImageUrlUpload.ts:24` |
+| Regla | `jsshop-ssrf-fetch-user-url` (propia, modo *taint*) |
+| Amenaza / requisito | T-18 · REQ-27, REQ-31 |
+| Clasificación | **Verdadero positivo**, alta (I 4 × P 3 = 12) |
+| Excepción | EX-08 (clase B, vigente) |
+
+**Causa.** `const url = req.body.imageUrl` llega sin validar a `fetch(url)`. Semgrep traza el flujo de la fuente
+(`req.body.*`) al sumidero (`fetch`). No hay allowlist de dominios ni bloqueo de rangos privados o de
+`localhost`, de modo que el servidor puede pedir `http://localhost:3000/metrics` u otros recursos internos y
+guardar la respuesta como "imagen".
+
+**Alcanzabilidad.** Requiere sesión (`security.authenticatedUsers.get(req.cookies.token)`).
+
+**Corrección recomendada.** Allowlist de dominios, resolver el DNS y rechazar rangos privados, limitar tamaño y
+validar el contenido. Referencia:
+[SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+
+#### H-5 · `eval` en el captcha — falso positivo
+
+| Campo | Valor |
+|---|---|
+| Ubicación | `routes/captcha.ts:22` |
+| Regla | `jsshop-eval-user-input` (propia) |
+| Amenaza / requisito | T-04 |
+| Clasificación | **Falso positivo** |
+| Excepción | EX-17 (clase D, propuesta) |
+
+**Causa del falso positivo.** `eval(expression)` evalúa una cadena que se construye en las líneas 12–21 con tres
+enteros de `Math.random()` (1 a 10) y dos operadores tomados de la lista fija `['*', '+', '-']`. Ningún dato de
+la petición ni de la base de datos interviene: el espacio de entrada son 10³ × 3² combinaciones, todas
+aritméticas. La regla `jsshop-eval-user-input` es deliberadamente amplia (`eval(...)`) y no sabe que el
+argumento es de confianza.
+
+**Por qué se suprime y no se refactoriza.** El riesgo real es nulo hoy; el riesgo futuro es que alguien cambie
+la construcción de la expresión. Por eso la excepción es de clase D y la regla sigue activa para cualquier otro
+`eval`. Reescribir el cálculo sin `eval` es una mejora razonable, pero fuera del alcance de esta fase.
+
+### 3.4 Otros hallazgos con análisis breve
+
+| Hallazgo | Clasificación | Motivo |
+|---|---|---|
+| `routes/search.ts:23` SQLi en la búsqueda | Verdadero positivo | Misma causa que H-1 (EX-15) |
+| `lib/xml.ts:35` XXE (`NOENT` + `DTDLOAD`) | Verdadero positivo | Habilita entidades externas en cargas XML (EX-07) |
+| `lib/insecurity.ts:192`, `routes/updateUserProfile.ts:42` cookie sin banderas | Verdadero positivo | Token legible por JavaScript; se corrige en Fase 7 (EX-20) |
+| `server.ts:183-184` CORS abierto | Verdadero positivo | Cualquier origen puede leer respuestas; se corrige en Fase 7 (EX-21) |
+| `server.ts:273-285` listado de directorios (×4) | Verdadero positivo | Reto de documentos y logs expuestos (EX-05, EX-18) |
+| `routes/fileServer.ts:32` y similares `res.sendFile` (×4) | **Parcial** | Sin traversal posible: el nombre no puede contener `/` (`fileServer.ts:17`) y se resuelve bajo `ftp/`. El riesgo real es otro: la allowlist de extensión se elude con *poison null byte* (`cutOffPoisonNullByte`) |
+| `routes/redirect.ts:18` redirección abierta | Verdadero positivo | La allowlist usa `startsWith` y es eludible (EX-19) |
+| `.npmrc` y `frontend/.npmrc` sin `minimum-release-age` | Verdadero positivo, bajo | Cadena de suministro; se resuelve en Fase 4 (EX-22) |
+| `scripts/package.mjs:120` MD5 | Verdadero positivo, bajo | Suma de verificación de artefactos, no de contraseñas (EX-23) |
+
+---
+
+## 4. Secretos (gitleaks)
+
+**Estado: configurado, no ejecutado localmente.** No se pudo instalar gitleaks en la máquina del autor; la
+primera ejecución real ocurrirá en el job `secretos` del primer PR. Lo que sí se comprobó:
+
+| Comprobación | Resultado |
+|---|---|
+| Archivos versionados con `BEGIN ... PRIVATE KEY` | Solo `lib/insecurity.ts` (más una mención textual en `samm-inicial.md`, sin cuerpo de clave) |
+| Patrones de tokens conocidos (`AKIA...`, `ghp_...`, `xox*-`) en el árbol | Sin coincidencias |
+| `.env` en `.gitignore` | Sí |
+| Detección de las claves embebidas por Semgrep (`jsshop-embedded-private-key`, `hardcoded-jwt-secret`) | `lib/insecurity.ts:21` y `:54` |
+
+**Limitación de `.gitleaks.toml`.** La lista de permitidos cubre el archivo `lib/insecurity.ts` completo, no la
+huella exacta del secreto como pide la política (§8 de `excepciones.md`). La huella solo se conoce tras la primera
+ejecución de gitleaks. Cuando exista, hay que sustituir la ruta por `fingerprints = [...]`. Mientras tanto, un
+secreto **nuevo** dentro de ese mismo archivo no se detectaría con gitleaks; lo cubre la regla propia
+`jsshop-hardcoded-hmac-key` y la revisión del PR.
+
+---
+
+## 5. Extensión SAST en el IDE
+
+Requisito del enunciado: captura de un hallazgo en VS Code de cada integrante.
+
+| Integrante | Extensión | Captura | Estado |
+|---|---|---|---|
+| 17001969 | Semgrep (VS Code) | `deliveries/evidence/sast_01-vscode_semgrep.png` | **Pendiente de captura** |
+| 17001625 | Semgrep (VS Code) | `deliveries/evidence/sast_02-vscode_semgrep_revisor.png` | **Pendiente de captura** |
+
+Procedimiento: instalar la extensión *Semgrep*, apuntar a `.semgrep/rules/juice-shop.yml`, abrir
+`routes/login.ts` y capturar el subrayado de la línea 34 con el panel *Problems* visible. Si la extensión
+respeta `nosemgrep`, para la captura hay que quitar temporalmente el comentario de la línea anterior y
+restaurarlo después.
+
+---
+
+## 6. Evidencia pendiente del CI
+
+El pipeline todavía no se ha ejecutado en GitHub. Capturas necesarias en `deliveries/evidence/` tras abrir el
+PR de `stage` hacia `main`:
+
+| Archivo | Qué debe mostrar |
+|---|---|
+| `sast_03-actions_run.png` | Ejecución del workflow `devsecops` con los tres jobs |
+| `sast_04-code_scanning.png` | Pestaña *Security → Code scanning* con el SARIF de Semgrep |
+| `sast_05-gate_failure.png` | Un job rojo por una supresión sin aprobar (esperado hasta que el revisor apruebe EX-15 a EX-23) |
+
+---
+
+## 7. Qué queda abierto
+
+| Tema | Detalle | Responsable |
+|---|---|---|
+| Aprobación de EX-15 a EX-23 | Cambiar el estado en `excepciones.md` a `Vigente` o `Temporal`; hasta entonces `politica-excepciones` falla | 17001625 |
+| Primera ejecución de gitleaks | Ajustar `.gitleaks.toml` a huella; confirmar nombres de regla | 17001969 |
+| Protección de `main` con estos checks obligatorios | Fase 7: no se activa ahora para no bloquear el PR de la propia fase | Equipo |
+| Hallazgos de registro cambiantes | `p/owasp-top-ten` y similares se descargan en cada ejecución; una regla nueva puede abrir un hallazgo inesperado. La versión de Semgrep sí está fija | Equipo |
+| Reglas propias sobre `frontend/` | El análisis cubre el backend y los scripts; el código Angular se cubre solo con los rulesets del registro | Equipo |
+
+---
+
+## 8. Checklist de aceptación — Fase 3
+
+- [x] Semgrep configurado con reglas propias y rulesets del registro, con salida SARIF.
+- [x] Reglas propias con casos de prueba que corren en el pipeline (8/8).
+- [x] Workflow con `permissions: contents: read`, acciones fijadas por SHA y sin `|| true` ni `continue-on-error`.
+- [x] Umbrales de bloqueo documentados (§2) y probados con un hallazgo nuevo (código de salida 1).
+- [x] Análisis de 5 hallazgos con clasificación (4 verdaderos positivos, 1 falso positivo) y causa.
+- [x] Cada supresión cita una excepción `EX-nn` y un verificador la comprueba.
+- [ ] gitleaks ejecutado y `.gitleaks.toml` ajustado a la huella del secreto.
+- [ ] Capturas de la extensión de VS Code de ambos integrantes.
+- [ ] Primera ejecución del pipeline en GitHub con capturas de Actions y Code scanning.
+- [ ] Aprobación del revisor de EX-15 a EX-23.

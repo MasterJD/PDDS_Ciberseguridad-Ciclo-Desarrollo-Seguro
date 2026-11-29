@@ -19,6 +19,7 @@ export function captchas () {
     const secondOperator = operators[Math.floor((Math.random() * 3))]
 
     const expression = firstTerm.toString() + firstOperator + secondTerm.toString() + secondOperator + thirdTerm.toString()
+    // nosemgrep: jsshop-eval-user-input -- EX-17
     const answer = eval(expression).toString() // eslint-disable-line no-eval
 
     const captcha = {

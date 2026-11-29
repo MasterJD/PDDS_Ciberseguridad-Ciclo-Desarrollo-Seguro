@@ -29,6 +29,7 @@ export function servePublicFiles () {
       challengeUtils.solveIf(challenges.directoryListingChallenge, () => { return file.toLowerCase() === 'acquisitions.md' })
       verifySuccessfulPoisonNullByteExploit(file)
 
+      // nosemgrep: express-res-sendfile -- EX-05
       res.sendFile(path.resolve('ftp/', file))
     } else {
       res.status(403)
