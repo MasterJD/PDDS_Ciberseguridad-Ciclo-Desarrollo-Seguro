@@ -1,7 +1,7 @@
 # Madurez inicial — OWASP SAMM v2
 
 > **Fase 0 del proyecto SSDLC** · Aplicación: OWASP Juice Shop (fork propio)
-> **Corte de evaluación:** commit `a808180` · **Fecha:** 18-nov-2026
+> **Corte de evaluación:** commit `a808180` · **Evidencia adjunta:** `9eb88dc` (rama `stage`) · **Fecha:** 18-nov-2026
 > **Responsable:** _17001625_ · **Revisores:** _17001969_
 > **Documento de seguimiento:** [`deliveries/ENTREGA.md`](../../deliveries/ENTREGA.md)
 
@@ -244,39 +244,27 @@ $ grep -n 'BEGIN RSA PRIVATE KEY' lib/insecurity.ts
 
 ---
 
-## Anexo B — Capturas pendientes del equipo
+## Anexo B — Capturas de evidencia
 
-La evaluación se apoya en la API de GitHub porque no hay `gh` instalado en el entorno local. Antes de la
-entrega, adjuntar al informe:
+**Estado: completadas.** Versionadas en `deliveries/evidence/` (commit `9eb88dc`, rama `stage`).
 
-### B.1 Protección de rama (`main` sin reglas)
+| Archivo | Qué muestra | Qué prueba |
+|---|---|---|
+| `protection_rules_01-no_rules.png` | **Settings → Branches → Branch protection rules** sin ninguna regla, con los botones *Add branch ruleset* y *Add classic branch protection rule* | `protected: false` de `main` |
+| `actions_01-no_actions.png` | Pestaña **Actions** con el cartel *Get started with GitHub Actions* y los workflows sugeridos | `workflow_runs_total = 0`: no hay pipeline |
 
-1. Entrar como **owner** del repositorio.
-2. Abrir `https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/settings/branches`.
-   Ruta equivalente en la interfaz: **Settings → Branches**.
-3. Capturar la página completa, donde se lee que no hay reglas vigentes para `main` y aparece el botón
-   **Add branch protection rule**.
-4. En repositorios con *rulesets* la página equivalente es **Settings → Rules**
-   (`.../settings/rules`); si ambas existen, capturar las dos.
+Procedimiento, para repetir la toma en la Fase 8:
 
-Esto documenta el `protected: false` del Anexo A.
+1. **Protección de rama:** entrar como *owner* y abrir
+   `https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/settings/branches`
+   (**Settings → Branches**). La alternativa por rulesets está en **Settings → Rules** (`.../settings/rules`).
+2. **Actions:** abrir `https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/actions`.
+   Sin archivos en `.github/workflows/`, GitHub muestra la pantalla de inicio en lugar de ejecuciones.
+3. Si la pestaña Actions aparece deshabilitada, habilitar **Settings → Actions → General → Allow all actions
+   and reusable workflows** y repetir la captura.
 
-### B.2 Pestaña Actions sin ejecuciones
-
-1. Abrir `https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/actions`.
-2. Con cero archivos en `.github/workflows/`, GitHub muestra una pantalla sin ejecuciones
-   (**Get started with GitHub Actions** o **There are no workflow runs yet**). Esa pantalla vacía **es** la
-   evidencia: no hay pipeline que pueda bloquear un PR todavía.
-3. Si la pestaña no aparece o sale deshabilitada, habilitar primero **Settings → Actions → General →
-   Allow all actions and reusable workflows** y repetir la captura.
-
-Si la captura no resulta legible, la evidencia aceptada es la salida de la API del Anexo A
-(`total_count: 0`) junto con `git ls-files .github` vacío; dejar constancia de la sustitución en el informe.
-
-### B.3 Comparativo de la Fase 8
-
-Repetir B.1 y B.2 después de la Fase 7, con la protección activada y los checks obligatorios en verde, para
-el apartado antes/después de `samm-final.md`.
+Para el comparativo de la Fase 8 deben repetirse **las mismas dos pantallas**: protección activa con checks
+obligatorios y Actions con ejecuciones en verde.
 
 ---
 
@@ -287,6 +275,7 @@ el apartado antes/después de `samm-final.md`.
 - [x] El nivel objetivo está definido y es coherente con el tiempo disponible.
 - [x] Hay tabla resumen (conteo por nivel) y lista de brechas priorizadas.
 - [x] El documento está en `security/madurez/samm-inicial.md` y referenciado en la entrega.
+- [x] Capturas de evidencia adjuntas y versionadas en `deliveries/evidence/`.
 
 ---
 

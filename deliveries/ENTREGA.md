@@ -5,8 +5,8 @@
 >
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
-> **Última actualización:** 18-nov-2026
-> **Estado global:** base limpia preparada · Fase 0 completada · Fases 1–2 en preparación · Fases 3–8 no iniciadas
+> **Última actualización:** 29-nov-2026
+> **Estado global:** base limpia preparada · Fase 0 completada con evidencia · Fase 2 completada · Fase 1 en curso (1 de 4 documentos) · Fases 3–8 no iniciadas
 
 ---
 
@@ -38,7 +38,8 @@ La base del repositorio quedó preparada como fork “limpio” de Juice Shop:
 - El backend compila sin errores (`tsc --noEmit`) y el frontend compila en modo producción.
 - La aplicación arranca y responde en `http://localhost:3000` (SPA, `/api/Challenges`, `/rest/admin/application-version`).
 
-**Pendiente inmediato:** cerrar Fases 0–2 (madurez, diseño y amenazas) y preparar el avance del 18-nov.
+**Pendiente inmediato:** cerrar la Fase 1 (diseño) usando el DFD del modelo de amenazas como referencia y
+preparar el pipeline mínimo de las Fases 3–4 antes del 02-dic.
 
 ---
 
@@ -58,9 +59,9 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 
 | Fase | Entregable | Artefactos | Estado | Evidencia / enlace | Responsable | Fecha |
 |---|---|---|---|---|---|---|
-| 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md` | Completada | `a808180` | — | 18-nov-2026 |
-| 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/` | En preparación | — | — | — |
-| 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | En preparación | — | — | — |
+| 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md`, `deliveries/evidence/` | Completada | `9eb88dc` (rama `stage`) | 17001625 | 18-nov-2026 |
+| 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/requisitos-asvs.md` | En curso | 40 requisitos con estado inicial y verificación (1 de 4 documentos) | 17001625 | 29-nov-2026 |
+| 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | Completada | 18 amenazas, 6/6 STRIDE, 36 celdas y 16 flujos | 17001625 | 29-nov-2026 |
 | 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, workflow | No iniciada | — | — | — |
 | 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/` | No iniciada | — | — | — |
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/` | No iniciada | — | — | — |
@@ -128,6 +129,15 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | Fase | Fecha | Artefacto | Contenido | Verificación |
 |---|---|---|---|---|
 | 0 | 18-nov | `security/madurez/samm-inicial.md` | 15 prácticas SAMM con nivel actual y objetivo, evidencia, brechas y métricas | Línea base: 12 prácticas en nivel 0, 3 en nivel 1, 0 en nivel 2+ |
+| 0 | 29-nov | `deliveries/evidence/protection_rules_01-no_rules.png` | Settings → Branches sin reglas de protección | Corrobora `protected: false` de `main` |
+| 0 | 29-nov | `deliveries/evidence/actions_01-no_actions.png` | Pestaña Actions con "Get started with GitHub Actions" | Corrobora `workflow_runs_total = 0` |
+| 2 | 29-nov | `security/threat-model/juice-shop.tm.json` | Modelo Threat Dragon 2.x con 36 celdas, 4 límites de confianza, 16 flujos y 18 amenazas | `node -e` valida 36 celdas, 18 amenazas y `threatTop = 18` |
+| 2 | 29-nov | `security/threat-model/amenazas.md` | Registro STRIDE de 18 amenazas con I×P, justificación, mitigación y ASVS | 9 críticas y 9 altas; 6 de 6 categorías STRIDE |
+| 2 | 29-nov | `security/threat-model/trazabilidad.md` | Matriz amenaza → ASVS → control → evidencia para las 18 filas | Sin filas TBD; 29 requisitos ASVS cubiertos |
+| 2 | 29-nov | `security/threat-model/excepciones.md` | Política de excepciones y registro EX-01…EX-14 | 12 de clase B, 2 temporales; borrador para la Fase 7 |
+| 2 | 29-nov | `deliveries/evidence/threat_model_dfd.png` | Exportación PNG del DFD desde Threat Dragon 2.6.2 | Modelo importado y dibujado: 36 celdas, 18 amenazas, 0 errores de consola |
+| 2 | 29-nov | `deliveries/evidence/OWASP Threat Dragon.pdf` | Informe del registro de amenazas exportado desde Threat Dragon | 18 amenazas con elemento, severidad y mitigación |
+| 1 | 29-nov | `security/diseno/requisitos-asvs.md` | 40 requisitos ASVS 4.0.3 con estado inicial, evidencia y mapeo a amenazas | 3 cumplen, 15 parciales, 19 no cumplen, 3 no verificables |
 
 ---
 
@@ -147,6 +157,11 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-10 | No versionar `context/`; los entregables viven en `deliveries/` | Versionar toda la carpeta `context/` | El material del enunciado no es de nuestra autoría y las notas de trabajo no aportan a la entrega; `deliveries/` concentra lo que sí se evalúa |
 | D-11 | Renombrar el seguimiento a `deliveries/ENTREGA.md` | Mantener `entrega-general.md` | Un nombre único, en mayúsculas y visible en la raíz de `deliveries/` |
 | D-12 | Corregir el borrador SAMM: `Secure Architecture` a 0 y `Secure Deployment` a 1 | Mantener los niveles del borrador de la guía | La regla de puntuación exige evidencia: no hay arquitectura documentada (nivel 0) y el `Dockerfile` sí sostiene despliegue repetible con mínimo privilegio (nivel 1) |
+| D-13 | El modelo del proyecto es `security/threat-model/juice-shop.tm.json` (Threat Dragon 2.x) | Reutilizar el `threat-model.json` de la raíz | El archivo de la raíz es el DFD de ejemplo de Threat Dragon 1: no tiene amenazas, no declara límites de confianza y no coincide con este fork. Se conserva sin cambios por trazabilidad, pero no se usa |
+| D-14 | 18 amenazas en lugar de las 16 de la guía: se añaden T-17 (chatbot) y T-18 (SSRF) | Quedarse en 16 | El DFD incluye LLM API y la carga de imagen por URL; sin esas dos amenazas, dos procesos con código vulnerable quedaban sin cobertura y el checklist del DFD no se cumplía |
+| D-15 | Google OAuth y RPC Web3 quedan fuera de alcance, marcados en el modelo con `outOfScope` y motivo | Eliminarlos del DFD | No hay ruta ni interfaz de login con Google, y las mecánicas de NFT están deshabilitadas al vaciar `challenges.yml`. Se conservan para no romper la numeración F1–F16 de la Fase 1 |
+| D-16 | Fase 2 ejecutada antes de la Fase 1 | Completar el diseño primero | El modelo de amenazas fija el DFD canónico (TB1–TB4, F1–F16); la Fase 1 lo reutiliza en `security/diseno/dfd.md` en lugar de dibujar dos diagramas que podrían divergir |
+| D-17 | Las vulnerabilidades intencionales se tratan con excepciones aprobadas, no con supresiones sueltas | Desactivar reglas del escáner | Cada excepción exige amenaza, justificación, control compensatorio, dos firmas y fecha de revisión; una supresión sin `EX-nn` rompe el job de política |
 
 ---
 
@@ -156,7 +171,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 |---|---|---|---|
 | R-01 | Pruebas de API/E2E que asumen retos concretos fallarán | Medio | Excluirlas de los gates o adaptarlas; registrar en el informe |
 | R-02 | `package-lock.json` está ignorado (y `.npmrc` define `package-lock=false`) | Alto (SCA) | Decidir en la Fase 4: quitarlo de `.npmrc`/`.gitignore` para tener `npm ci` reproducible y SCA sobre versiones exactas |
-| R-03 | Clave privada RSA embebida en `lib/insecurity.ts` | Crítico | Documentar como amenaza T-02; no reutilizar; rotar en Fase 7 si aplica |
+| R-03 | Clave privada RSA embebida en `lib/insecurity.ts` | Crítico | Amenaza T-02; excepción temporal EX-13 y EX-14 hasta mover la clave a un fixture y leerla del entorno (Fase 7) |
 | R-04 | `data/static/i18n/` conserva textos de retos | Bajo | Inertes; se documenta la decisión |
 | R-05 | `frontend` requiere `--legacy-peer-deps` y Node ≥ 22.22.3 (Angular 22) | Bajo | Fijar Node 24 LTS en CI; revisar el conflicto de peers al versionar el lockfile |
 | R-06 | El catálogo vacío puede confundir al evaluador | Bajo | Explicarlo en README y en este documento |
@@ -207,12 +222,17 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 ## 10. Próximos pasos inmediatos
 
 1. ~~Confirmar que la aplicación arranca con frontend compilado~~ Verificado (ver §8).
-2. ~~Completar `security/madurez/samm-inicial.md`~~ Fase 0 cerrada; falta adjuntar las capturas del Anexo B.
-3. Crear `security/diseno/` con los cuatro documentos de la Fase 1.
-4. Importar `threat-model.json` en Threat Dragon, añadir las 16 amenazas y exportar el modelo.
-5. Escribir la matriz de trazabilidad y el borrador de política de excepciones.
-6. Preparar el PDF del avance en `deliveries/avance-2026-11-18.pdf` (portada, resumen, Fases 0–2).
-7. Recién después, iniciar Fase 3 (secretos + SAST) y Fase 4 (SBOM + SCA).
+2. ~~Completar `security/madurez/samm-inicial.md`~~ Fase 0 cerrada con evidencia en `deliveries/evidence/`.
+3. ~~Importar `threat-model.json` en Threat Dragon, añadir las amenazas y exportar el modelo~~ Fase 2 cerrada:
+   `security/threat-model/juice-shop.tm.json` con 36 celdas y 18 amenazas.
+4. ~~Escribir la matriz de trazabilidad y el borrador de política de excepciones~~ En
+   `security/threat-model/trazabilidad.md` y `security/threat-model/excepciones.md`.
+5. ~~Crear `security/diseno/`~~ Catálogo ASVS entregado:
+   `security/diseno/requisitos-asvs.md` (40 requisitos con estado inicial y verificación).
+6. Completar la Fase 1 con los tres documentos restantes: `arquitectura.md`, `dfd.md` (reutiliza
+   `amenazas.md` §3.3) y `clasificacion-datos.md`.
+7. Iniciar Fase 3 (secretos + SAST) y Fase 4 (SBOM + SCA) en un único workflow.
+8. Preparar el documento técnico PDF (15–25 p.) y el ensayo de defensa.
 
 ---
 
@@ -221,7 +241,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 | Criterio | Puntos | Dónde se evidencia | Estado |
 |---|---:|---|---|
 | Diseño y requisitos | 3 | `security/diseno/` (Fase 1) | En curso |
-| Modelo de amenazas | 3 | `security/threat-model/` (Fase 2) | En curso |
+| Modelo de amenazas | 3 | `security/threat-model/` (Fase 2) | Completada |
 | Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | Pendiente |
 | Guardrails y política | 2 | `security/politica-de-bloqueo.md` (Fase 7) | Pendiente |
 | Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | Pendiente |
@@ -238,6 +258,7 @@ y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
 | Archivo | Contenido | Estado |
 |---|---|---|
 | `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | Listo |
+| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y pestaña Actions) | Listo |
 | `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | Pendiente |
 | `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | Pendiente |
 
