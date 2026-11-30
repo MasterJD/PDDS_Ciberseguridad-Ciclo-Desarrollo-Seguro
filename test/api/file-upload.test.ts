@@ -129,12 +129,12 @@ void describe('/file-upload', () => {
     assert.equal(res.status, 204)
   })
 
-  void it('POST zip file with password protection', async () => {
+  void it('POST zip file with password protection is accepted without extraction when the challenge is absent', async () => {
     const file = path.resolve(__dirname, '../files/passwordProtected.zip')
     const res = await request(app)
       .post('/file-upload')
       .attach('file', file)
-    assert.equal(res.status, 500)
+    assert.equal(res.status, 204)
   })
 
   void it('POST valid file with tampered content length', { skip: 'Fails on CI/CD pipeline' }, async () => {

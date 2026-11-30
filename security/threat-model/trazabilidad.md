@@ -31,7 +31,7 @@ Cada fila cumple cuatro condiciones:
 | T-01 | REQ-02, 03, 04, 18, 22 | SAST + DAST + manual | Regla Semgrep de hash débil y de login sin rate limit; ZAP con contexto de login; prueba de 20 intentos fallidos | SARIF con la regla; reporte ZAP autenticado; captura de la prueba de bloqueo | 3 y 6 | Abierta |
 | T-02 | REQ-09, 10, 20 | Secret scanning + revisión | gitleaks sobre el historial; Semgrep `secrets`; revisión de `authorize()` y del uso de `kid` | Reporte de gitleaks; diff del PR que saca la clave de `lib/insecurity.ts` | 3 | Abierta |
 | T-03 | REQ-11, 25, 32 | SAST + prueba manual | Consulta CodeQL del flujo hacia `calculateApplicableDiscount`; pedido con `couponData` forjado | SARIF; registro del pedido con total alterado | 3 y 7 | Abierta |
-| T-04 | REQ-14, 16 | SAST | Semgrep `p/sql-injection` y CodeQL `js/sql-injection` sobre `routes/` | SARIF con el hallazgo en `routes/login.ts` | 3 | Abierta |
+| T-04 | REQ-14, 16 | SAST | Semgrep `p/sql-injection` y CodeQL `js/sql-injection`; CodeQL detectó además la inyección NoSQL de reseñas, corregida en D-25 | SARIF con el hallazgo en `routes/login.ts` | 3 | Abierta |
 | T-05 | REQ-21 | SAST + revisión | Regla de logging de PII y credenciales; revisión de `lib/logger.ts` y de los logs generados | SARIF; captura de un log sin datos personales | 3 | Abierta |
 | T-06 | REQ-29, 30 | DAST + revisión | ZAP pasivo y activo sobre `/ftp`, `/support/logs` y `/encryptionkeys`; regla de directory listing | Reporte ZAP con las tres URLs y su código de respuesta | 6 | Abierta |
 | T-07 | REQ-08, 15, 39 | SAST + DAST | Semgrep XSS (`p/owasp-top-ten`); ZAP activo con sesión; verificación de CSP y cabeceras | SARIF; reporte ZAP; cabecera CSP documentada | 3 y 6 | Abierta |

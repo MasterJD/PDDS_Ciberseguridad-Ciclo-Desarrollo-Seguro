@@ -85,6 +85,12 @@ prueba se eliminó después; no está en el repositorio.
 (`jsshop-embedded-private-key`) usa el lenguaje `generic` y no admite casos de prueba con este formato; se
 comprueba con el escaneo completo, donde detecta `lib/insecurity.ts:21`.
 
+**Arranque del binario en CI.** `pip install semgrep==1.136.0` arrastra la última versión de `setuptools`
+(84.x), que ya no incluye `pkg_resources`. Semgrep lo importa a través de `opentelemetry-instrumentation`
+y el binario muere con `ModuleNotFoundError: No module named 'pkg_resources'` antes de ejecutar nada. El job
+fija `setuptools<81` junto a Semgrep y ejecuta `semgrep --version` justo después de instalar, para que un
+problema de instalación falle en ese paso y no se confunda con un hallazgo del código.
+
 ### 3.2 Distribución por regla
 
 | Regla | Origen | Hallazgos | Amenaza |
@@ -183,6 +189,13 @@ y `getChallengeEnablementStatus` devuelve `enabled: true` cuando `challenge?.dis
 Referencia:
 [Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html).
 
+**Decisión aplicada (D-24).** En lugar de retirar la mecánica, se corrigió la comprobación que la activaba:
+`utils.getChallengeEnablementStatus` devolvía `enabled: true` cuando el reto no existía (`!challenge?.disabledEnv`).
+Ahora devuelve `false` para `undefined`, así que con el catálogo vacío el `eval` no se ejecuta, la extracción
+ZIP no se dispara y el sandbox B2B tampoco. Si el catálogo se vuelve a cargar, la mecánica sigue ahí y la
+excepción EX-16 vuelve a aplicar. La prueba `test/api/user-profile.test.ts` comprueba que `#{7*7}` se renderiza
+literal, sin evaluarse.
+
 #### H-4 · SSRF en la imagen de perfil por URL — verdadero positivo
 
 | Campo | Valor |
@@ -277,25 +290,33 @@ lista por archivo completo que se usó en el borrador.
 
 ## 5. Extensión SAST en el IDE
 
-Requisito del enunciado: captura de un hallazgo en VS Code de cada integrante. En el IDE se usa **CodeQL**
+Requisito del enunciado: captura de un hallazgo en VS Code. En el IDE se usa **CodeQL**
 (extensión `GitHub.vscode-codeql` 1.17.8 con CodeQL CLI 2.27.6), no Semgrep: la extensión de Semgrep ignoraba
 la configuración del proyecto en el workspace multi-raíz y solo aplicaba las reglas comunitarias. Usar un
 motor distinto en el IDE y en el pipeline además aporta una segunda opinión sobre el mismo código.
 
-| Integrante | Extensión | Captura | Estado |
-|---|---|---|---|
-| 17001969 | CodeQL (VS Code) | `deliveries/evidence/sast_01-vscode_codeql.png` | Tomada el 29-nov-2026 |
-| 17001625 | CodeQL (VS Code) | `deliveries/evidence/sast_02-vscode_codeql_revisor.png` | **Pendiente de captura** |
+**Criterio aplicado (confirmado con el catedrático el 30-nov-2026).** Cuando una sola persona desarrolla la
+fase, su propia verificación cubre el requisito; no hace falta una captura por integrante. La Fase 3 la llevó
+a cabo _17001969_, de modo que `sast_01-vscode_codeql.png` es la evidencia válida. El archivo
+`sast_02-vscode_codeql_revisor.png` es un recorte de la misma sesión (mismo timestamp y mismos 13 resultados)
+que se conserva para ver el detalle de los resultados, no como una segunda ejecución.
+
+| Archivo | Qué es | Estado |
+|---|---|---|
+| `deliveries/evidence/sast_01-vscode_codeql.png` | Sesión de CodeQL en VS Code con los 13 resultados | Válida; cubre el requisito |
+| `deliveries/evidence/sast_02-vscode_codeql_revisor.png` | Recorte de la misma sesión, con los resultados en detalle | Complementaria |
 
 **Qué muestra la captura.** La consulta estándar `js/sql-injection` (`codeql/javascript-queries` 2.5.2)
 ejecutada sobre una base de datos del backend da **13 resultados en 5 archivos**, entre ellos
 `routes/login.ts:35:28` (el H-1 de este documento) y `routes/search.ts:24:28` (EX-15). El número de línea es 35
 porque la base se creó con el comentario `nosemgrep` ya insertado.
 
-**Hallazgo nuevo que Semgrep no vio.** CodeQL marca inyección NoSQL en `routes/likeProductReviews.ts` (líneas 25,
-36, 43 y 51) y `routes/updateProductReviews.ts:18`: consultas a MarsDB construidas con valores de la petición.
-Ningún ruleset de Semgrep las detectó. Pertenecen a la amenaza T-04 y a los retos de reseñas (NoSQL); quedan
-registradas aquí como entrada para la Fase 7 y no tienen excepción porque CodeQL no corre como gate.
+**Hallazgo nuevo que Semgrep no vio, ya corregido.** CodeQL marca inyección NoSQL en `routes/likeProductReviews.ts`
+(líneas 25, 36, 43 y 51) y `routes/updateProductReviews.ts:18`: consultas a MarsDB construidas con `req.body.id`,
+de modo que un objeto con operadores (`{ $ne: null }`) hacía que la actualización afectara a muchas reseñas.
+**Decisión D-25:** se valida que el id sea una cadena antes de consultar y el endpoint responde `400 Wrong Params`
+ante un objeto; la prueba `PATCH multiple product review rejects an object id` lo verifica. Pertenecen a T-04 y ya
+no requieren excepción. CodeQL se vuelve a ejecutar en la Fase 6 para confirmar el cierre.
 
 **Procedimiento reproducible.**
 
@@ -314,16 +335,31 @@ En VS Code: *CodeQL: Choose Database from Folder* → `~/codeql-dbs/juice-shop-j
 
 ---
 
-## 6. Evidencia pendiente del CI
+## 6. Evidencia del CI
 
-El pipeline todavía no se ha ejecutado en GitHub. Capturas necesarias en `deliveries/evidence/` tras abrir el
-PR de `stage` hacia `main`:
+**Primera ejecución** (PR #1, run `46336854595`, commit `4f5e21d`):
 
-| Archivo | Qué debe mostrar |
-|---|---|
-| `sast_03-actions_run.png` | Ejecución del workflow `devsecops` con los tres jobs |
-| `sast_04-code_scanning.png` | Pestaña *Security → Code scanning* con el SARIF de Semgrep |
-| `sast_05-gate_failure.png` | Opcional: un job rojo provocado a propósito con una supresión sin excepción |
+| Job | Resultado | Detalle |
+|---|---|---|
+| `secretos (gitleaks)` | En verde | Árbol e historial sin hallazgos con la configuración final |
+| `politica de excepciones` | En verde | Las 27 supresiones citan una `EX-nn` vigente |
+| `sast (semgrep)` | **Falló** en "Probar reglas propias" | El binario no arrancaba por `setuptools` 84 (`pkg_resources` eliminado). No fue un hallazgo del código |
+
+El fallo se reprodujo en un contenedor Linux con las mismas órdenes y se corrigió fijando `setuptools<81`
+en el paso de instalación. Con la corrección, `semgrep --test` da 8/8 y el escaneo termina con código 0 y
+cero hallazgos sin suprimir. El PR queda pendiente de una segunda ejecución en verde.
+
+Capturas necesarias en `deliveries/evidence/` después de esa ejecución:
+
+| Archivo | Qué debe mostrar | Estado |
+|---|---|---|
+| `sast_03-actions_run.png` | Ejecución del workflow `devsecops` con los tres jobs en verde | Pendiente |
+| `sast_04-code_scanning.png` | Pestaña *Security → Code scanning* con el SARIF de Semgrep | Pendiente |
+| `sast_05-gate_failure.png` | Opcional: un job rojo provocado a propósito con una supresión sin excepción | Pendiente |
+
+> El SARIF incluye los 31 resultados con `suppressions: inSource`, no solo los no suprimidos. Por eso el
+> resumen de Semgrep dice "31 blocking" aunque el código de salida sea 0: el gate cuenta solo los hallazgos
+> sin `nosemgrep`. GitHub Code Scanning los recibe marcados como suprimidos y no abre alertas.
 
 ---
 
@@ -346,8 +382,12 @@ PR de `stage` hacia `main`:
 - [x] Análisis de 5 hallazgos con clasificación (4 verdaderos positivos, 1 falso positivo) y causa.
 - [x] Cada supresión cita una excepción `EX-nn` y un verificador la comprueba.
 - [x] gitleaks ejecutado y configuración ajustada a huellas (`.gitleaksignore`).
-- [x] Captura de la extensión de VS Code de 17001969 (CodeQL).
-- [ ] Captura de la extensión de VS Code de 17001625.
-- [ ] Primera ejecución del pipeline en GitHub con capturas de Actions y Code scanning.
+- [x] Captura de la extensión de VS Code: cubierta por `sast_01`, según el criterio confirmado con el
+      catedrático (una sola persona desarrolló la fase).
+- [ ] Primera ejecución del pipeline en GitHub con capturas de Actions y Code scanning: ejecutada en el
+      PR #1; `secretos` y `politica-excepciones` en verde, `sast` corregido tras el fallo de arranque de
+      Semgrep (`setuptools<81`). Pendiente la re-ejecución en verde.
 - [x] Aprobación del revisor de EX-15 a EX-23.
 - [x] Aprobación del revisor de EX-24, EX-25 y D-22.
+- [x] Decisiones D-24 (reto inexistente no habilita su código) y D-25 (id de reseñas como cadena) aplicadas,
+      con pruebas que las cubren.

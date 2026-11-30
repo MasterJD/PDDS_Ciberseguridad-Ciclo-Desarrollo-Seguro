@@ -14,6 +14,11 @@ import * as db from '../data/mongodb'
 export function updateProductReviews () {
   return (req: Request, res: Response, next: NextFunction) => {
     const user = security.authenticatedUsers.from(req) // vuln-code-snippet vuln-line forgedReviewChallenge
+    // El id debe ser una cadena: un objeto con operadores ($ne, $gt...) y `multi: true`
+    // permite modificar resenas de otros usuarios (inyeccion NoSQL, corregido en D-25).
+    if (typeof req.body.id !== 'string' || req.body.id.length === 0) {
+      return res.status(400).json({ error: 'Wrong Params' })
+    }
     db.reviewsCollection.update( // vuln-code-snippet neutral-line forgedReviewChallenge
       { _id: req.body.id }, // vuln-code-snippet vuln-line noSqlReviewsChallenge forgedReviewChallenge
       { $set: { message: req.body.message } },

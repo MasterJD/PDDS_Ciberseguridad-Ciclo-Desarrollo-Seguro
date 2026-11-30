@@ -43,7 +43,8 @@ deshabilitadas al vaciar `challenges.yml`).
 3. **Vigencia por defecto: 6 meses.** Las temporales caducan antes, en la fecha indicada. Una excepción
    caducada se trata como hallazgo nuevo: vuelve a bloquear.
 4. **Ámbito mínimo.** Se exceptúa la regla concreta en el archivo concreto, nunca la herramienta completa ni
-   un directorio entero.
+   un directorio entero. Los fixtures de prueba no son una excepción: quedan fuera del alcance del escaneo
+   de secretos (§5.2).
 5. **Trazabilidad.** Toda excepción cita la amenaza (`T-nn`), el requisito ASVS y el reto o característica
    que protege.
 6. **Sin datos reales.** La instancia del curso no se expone a Internet ni contiene datos personales. Esta
@@ -99,7 +100,7 @@ firma, regla 1 de §3). Cada una corresponde a una supresión `// nosemgrep: <re
 | ID | Amenaza | Clase | Justificación | Control compensatorio | Estado | Revisión |
 |---|---|---|---|---|---|---|
 | EX-15 | T-04 | B | La inyección SQL de la búsqueda (`routes/search.ts:23`) sostiene los retos de `UNION` y de esquema de base de datos; parametrizarla los elimina | Regla DAST de SQLi sobre `/rest/products/search`; regla propia `jsshop-sql-template-concat` bloquea cualquier consulta nueva con el mismo patrón | Vigente | 29-may-2027 |
-| EX-16 | T-04 | B | El `eval` del nombre de usuario (`routes/userProfile.ts:65`) es la mecánica del reto de inyección de plantillas del servidor; retirarlo lo elimina. Sigue alcanzable porque `isChallengeEnabled(undefined)` devuelve `true` | Regla propia `jsshop-eval-user-input` bloquea nuevos `eval`; prueba manual autenticada documentada en la Fase 8; instancia sin datos reales ni acceso a Internet | Vigente | 29-may-2027 |
+| EX-16 | T-04 | B | El `eval` del nombre de usuario (`routes/userProfile.ts:65`) es la mecánica del reto de inyección de plantillas del servidor; retirarlo lo elimina. Desde D-24 el código queda inerte con el catálogo vacío, porque `isChallengeEnabled(undefined)` ahora devuelve `false` | Regla propia `jsshop-eval-user-input` bloquea nuevos `eval`; prueba manual autenticada documentada en la Fase 8; instancia sin datos reales ni acceso a Internet | Vigente | 29-may-2027 |
 | EX-17 | T-04 | D | Falso positivo: el `eval` de `routes/captcha.ts:22` evalúa una expresión formada solo por tres enteros y dos operadores generados en el servidor con `Math.random()`; no interviene ningún dato del usuario | Análisis en `hallazgos-sast.md` §3.5; la regla sigue activa y detecta cualquier otro `eval` | Vigente | 29-may-2027 |
 | EX-18 | T-06 | B | El listado de `/encryptionkeys` y `/.well-known` y la entrega de archivos de `encryptionkeys/` son la mecánica del reto de claves expuestas | ZAP pasivo sobre ambas rutas; `encryptionkeys/` solo contiene la clave pública | Vigente | 29-may-2027 |
 | EX-19 | Sin amenaza modelada | B | La redirección controlada por el usuario (`routes/redirect.ts:18`) es la mecánica del reto de redirección sin validar; la allowlist es deliberadamente incompleta | Regla DAST de redirección abierta; se propone añadir una amenaza T-19 al modelo en la revisión de la Fase 8 | Vigente | 29-may-2027 |
@@ -119,10 +120,12 @@ decisión D-22. No hay supresiones de código asociadas.
 | EX-24 | T-15 | B | `data/static/users.yml` (contraseñas y secreto TOTP) y `routes/login.ts:64-65` contienen las credenciales de las cuentas de demostración que sostienen los retos de inicio de sesión | Instancia sin datos reales ni expuesta a Internet; las cuentas son ficticias; gitleaks sigue vigilando el resto del repositorio | Vigente | 29-may-2027 |
 | EX-25 | T-15 | D | Falsos positivos: `passkey-providers.ts` son AAGUID públicos de autenticadores y `faucet.component.ts` es una dirección de contrato público; ninguno es un secreto | Análisis en `hallazgos-sast.md` §4; las huellas están acotadas a archivo, regla y línea | Vigente | 29-may-2027 |
 
-**Alcance (decisión D-22).** Los 64 hallazgos de `test/` y `*.spec.ts` (tokens JWT y contraseñas de las pruebas)
-se excluyen por ruta en `.gitleaks.toml` porque no forman parte de la imagen desplegada. Es el mismo criterio de
-`.semgrepignore`. La regla 4 de §3 pide ámbito mínimo; aquí se excluye una categoría de archivos, no una
-regla, y el revisor la confirmó al firmar.
+**Alcance (decisiones D-22 y D-26).** Los 64 hallazgos de `test/` y `*.spec.ts` (tokens JWT y contraseñas de
+las pruebas) se excluyen por ruta en `.gitleaks.toml`. No es una excepción de código: es el **alcance del
+escaneo**. Los fixtures no se ejecutan en la aplicación ni se sirven por HTTP, y sus credenciales son valores
+de ejemplo que no abren ningún sistema real. La regla 4 de §3 (ámbito mínimo) se aplica a excepciones de
+hallazgos; una categoría de archivos fuera del alcance del análisis no es una excepción, siempre que no
+contenga secretos operativos. El revisor lo confirmó al firmar.
 
 Estado tras la aprobación: `Vigente` EX-15 a EX-19 (clase B y D) y `Temporal` EX-20 a EX-23 (fecha de cierre 15-dic-2026).
 

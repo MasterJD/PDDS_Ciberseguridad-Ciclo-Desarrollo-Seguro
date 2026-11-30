@@ -62,7 +62,7 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 | 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md`, `deliveries/evidence/` | Completada | `9eb88dc` (rama `stage`); verificada el 29-nov | 17001625 | 18-nov-2026 |
 | 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/requisitos-asvs.md` | En curso | 40 requisitos con estado inicial y verificación (1 de 4 documentos) | 17001625 | 29-nov-2026 |
 | 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | Completada | 18 amenazas, 6/6 STRIDE, 36 celdas y 16 flujos | 17001625 | 29-nov-2026 |
-| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | En curso | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-23 aprobadas; EX-15 a EX-25 aprobadas; captura de VS Code de 17001969 tomada; pendiente: captura de 17001625 y del CI | 17001969 (revisor 17001625) | 29-nov-2026 |
+| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | En curso | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-25 aprobadas; captura de VS Code cubierta por `sast_01` (criterio del catedrático: una sola persona hizo la fase); primer run del CI ejecutado (`sast` corregido con `setuptools<81`); pendiente: re-ejecución en verde y capturas del CI | 17001969 (revisor 17001625) | 29-nov-2026 |
 | 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/` | No iniciada | — | — | — |
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/` | No iniciada | — | — | — |
 | 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/` | No iniciada | — | — | — |
@@ -123,6 +123,8 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 17-nov | Guarda para producto sin reto | `data/datacreator.ts` | Evitar `TypeError` al no existir `changeProductChallenge` | `tsc` OK; arranque OK |
 | 17-nov | Eliminación de ruta `/infrastructure` | `server.ts` | El directorio ya no existe | `tsc` OK; arranque OK |
 | 17-nov | Restauración de `.well-known` mínimo | `.well-known/` | Requerido por `prepareFilesystem()` al arrancar | Arranque OK |
+| 30-nov | Los retos inexistentes ya no habilitan su código | `lib/utils.ts` | `getChallengeEnablementStatus` devolvía `enabled: true` para `undefined`: con el catálogo vacío seguían activos el `eval` del perfil, la extracción ZIP y el sandbox B2B (D-24) | `tsc` OK; prueba nueva en `utils.unit.test.ts`; el `eval` deja de ejecutarse |
+| 30-nov | Validación del id en las reseñas | `routes/likeProductReviews.ts`, `routes/updateProductReviews.ts` | Un objeto con operadores NoSQL modificaba reseñas de otros usuarios (D-25) | Prueba `PATCH ... rejects an object id`; responde 400 |
 
 ### 5.3 Artefactos de las fases
 
@@ -140,13 +142,14 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 1 | 29-nov | `security/diseno/requisitos-asvs.md` | 40 requisitos ASVS 4.0.3 con estado inicial, evidencia y mapeo a amenazas | 3 cumplen, 15 parciales, 19 no cumplen, 3 no verificables |
 | 3 | 29-nov | `.semgrep/rules/juice-shop.yml` | 9 reglas propias (hash débil, claves embebidas, SQL por plantilla, XXE, SSRF, cookie, CORS, `eval`) con amenaza, ASVS y CWE en `metadata` | `semgrep --test`: 8/8; la novena (`generic`) se valida con el escaneo completo |
 | 3 | 29-nov | `.semgrep/tests/juice-shop.ts`, `.semgrepignore` | Casos `ruleid`/`ok` de cada regla y alcance del análisis | Excluye `test/`, `cypress/`, dependencias y traducciones |
-| 3 | 29-nov | `.github/workflows/devsecops.yml` | Jobs `secretos`, `sast` y `politica-excepciones`; PR hacia `main`; `contents: read`; acciones por SHA; sin `\|\| true` | YAML válido; `grep` sin `continue-on-error`. **Aún no ejecutado en GitHub** |
+| 3 | 29-nov | `.github/workflows/devsecops.yml` | Jobs `secretos`, `sast` y `politica-excepciones`; PR hacia `main`; `contents: read`; acciones por SHA; sin `\|\| true` | Ejecutado en el PR #1 (run `46336854595`): `secretos` y `politica-excepciones` en verde; `sast` falló por el arranque de Semgrep, corregido en la fila siguiente |
 | 3 | 29-nov | `.gitleaks.toml`, `.gitleaksignore` | Exclusión de fixtures de pruebas y 11 huellas permitidas (EX-13, EX-14, EX-24, EX-25) | gitleaks 8.30.1: `dir` y `git --all` sin hallazgos; prueba negativa con una clave falsa detecta 1 |
 | 3 | 29-nov | `scripts/check-semgrep-exceptions.mjs` | Verifica que cada `nosemgrep` cite una `EX-nn` vigente o temporal y no caducada | 27 supresiones leídas; tras la aprobación de EX-15 a EX-23 debe pasar (ver verificación siguiente) |
 | 3 | 29-nov | 17 archivos de código y configuración | 27 comentarios `// nosemgrep: <regla> -- EX-nn` en la línea anterior a cada hallazgo | Escaneo local: código de salida 0 con supresiones; 1 al añadir un `md5` sin excepción |
 | 3 | 29-nov | `security/sast/hallazgos-sast.md` | Configuración, umbrales G3-1 a G3-5, resultados, análisis de 5 hallazgos y pendientes | 31 hallazgos, 27 sitios; H-1 a H-4 verdaderos positivos y H-5 falso positivo |
 | 3 | 29-nov | `security/threat-model/excepciones.md` §5.1 | EX-15 a EX-23 (5 de clase B/D, 4 temporales al 15-dic) y clase D de falso positivo | Aprobadas por 17001625 (EX-15 a EX-19 `Vigente`, EX-20 a EX-23 `Temporal`) |
 | 3 | 29-nov | `deliveries/evidence/sast_01-vscode_codeql.png` | Extensión CodeQL en VS Code (17001969): `js/sql-injection` con 13 resultados, incluido `routes/login.ts:35` | CodeQL CLI 2.27.6; además detecta inyección NoSQL en `likeProductReviews.ts` y `updateProductReviews.ts` que Semgrep no vio |
+| 3 | 29-nov | `.github/workflows/devsecops.yml` (job `sast`) | Se fija `setuptools<81` y se ejecuta `semgrep --version` tras instalar | Reproducido en contenedor Linux: sin el pin, `ModuleNotFoundError: pkg_resources`; con el pin, `--test` 8/8 y escaneo con 0 hallazgos sin suprimir |
 
 ---
 
@@ -176,6 +179,10 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-20 | Se añade la clase D (falso positivo verificado) a la política de excepciones | Tratar el falso positivo como clase B | Un falso positivo no es un riesgo aceptado: exige un análisis escrito y se reevalúa si cambia el código |
 | D-21 | Reglas del registro de Semgrep sin fijar a una versión; solo se fija la versión de la herramienta | Copiar las reglas al repositorio | Las reglas del registro no se redistribuyen; el riesgo de una regla nueva queda anotado en `hallazgos-sast.md` §7 |
 | D-22 | Los fixtures de `test/` y `*.spec.ts` se excluyen de gitleaks por ruta; el resto se permite por huella | Permitir cada uno de los 64 hallazgos por huella; escanear las pruebas y fallar | Las pruebas no se despliegan y la lista de 64 huellas se rompería con cada edición. Mismo criterio que `.semgrepignore`; confirmada por el revisor el 29-nov |
+| D-23 | Fijar `setuptools<81` en el job SAST y ejecutar `semgrep --version` tras instalar | Instalar solo `semgrep==1.136.0`; actualizar Semgrep | `setuptools` 84 elimina `pkg_resources`, que Semgrep 1.136 importa vía `opentelemetry-instrumentation`: el binario no arranca y el job falla sin llegar a analizar el código |
+| D-24 | Un reto inexistente deshabilita su código: `getChallengeEnablementStatus(undefined)` devuelve `false` | Dejar la comprobación como estaba y aceptar el `eval` alcanzable; borrar el código vulnerable | Con el catálogo vacío no hay mecánica que justifique ejecución de código del servidor. El arreglo es de una condición, no borra la mecánica: si se recarga el catálogo, vuelve a funcionar. Desactiva también la extracción ZIP y el sandbox B2B |
+| D-25 | Validar que el id de las reseñas sea cadena antes de consultar MarsDB | Registrar una excepción para la inyección NoSQL | Cualquier usuario autenticado podía modificar reseñas ajenas con `{ $ne: null }` y `multi: true`; la mecánica del reto está deshabilitada, así que la corrección no quita nada al taller |
+| D-26 | La exclusión de `test/` en gitleaks es alcance del escaneo, no una excepción | Permitir 64 huellas una por una | Los fixtures no se ejecutan ni se sirven y sus credenciales son de ejemplo; se documenta en `excepciones.md` §5.2 para resolver el choque con la regla de ámbito mínimo |
 
 ---
 
@@ -192,7 +199,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | R-07 | Falta de tiempo para las 8 fases | Alto | Priorizar Fases 0–2 y pipeline mínimo; plantillas ya listas |
 | R-08 | `i18n/*.json` (traducciones del backend) no se versionan, por regla de upstream | Bajo | `routes/languages.ts` degrada con una advertencia y usa la traducción del frontend; se recuperan desde Crowdin si se necesita multilenguaje |
 | R-09 | `routes/privacyPolicyProof.ts` sirve `thank-you.jpg`, que no existe en el repositorio | Bajo | Responde con error si se invoca; retirar la ruta o añadir el recurso si algún día se reactiva el reto asociado |
-| R-10 | El `eval` de `routes/userProfile.ts` sigue activo con el catálogo de retos vacío, porque `isChallengeEnabled(undefined)` devuelve `true` | Alto | Documentado en H-3 y EX-16; decidir en la Fase 7 si se retira o se acepta |
+| R-10 | El `eval` de `routes/userProfile.ts` seguía activo con el catálogo vacío porque `isChallengeEnabled(undefined)` devolvía `true` | Cerrada | Resuelta el 30-nov con D-24: sin reto no se ejecuta el código; el `eval` se retira en la Fase 7 |
 | R-11 | Las huellas de gitleaks dependen del número de línea | Medio | Regenerarlas si se editan `lib/insecurity.ts`, `routes/login.ts`, `users.yml`, `passkey-providers.ts` o `faucet.component.ts` (procedimiento en `hallazgos-sast.md` §4) |
 | R-12 | EX-20 a EX-23 caducan el 15-dic-2026: el job `politica-excepciones` falla si no se corrigen o renuevan | Medio | Cerrarlas en las Fases 4 y 7 o renovarlas con nueva firma |
 
@@ -216,6 +223,11 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | Escaneo SAST local (Semgrep 1.136.0) | `semgrep scan --error --config .semgrep/rules --config p/owasp-top-ten --config p/nodejs --config p/typescript --config p/secrets .` | 157 reglas, 546 archivos, 31 hallazgos, todos suprimidos con `EX-nn`; código de salida 0 | 29-nov |
 | Prueba negativa del gate | Mismo comando con un archivo `md5` nuevo sin excepción | Código de salida 1, 1 hallazgo; archivo retirado | 29-nov |
 | Pruebas de reglas propias | `semgrep --test --config .semgrep/rules .semgrep/tests` | 8/8 | 29-nov |
+| Arranque de Semgrep en CI | `pip install semgrep==1.136.0` en contenedor Linux, con y sin `setuptools<81` | Sin el pin: `ModuleNotFoundError: pkg_resources` (causa del fallo del PR #1). Con el pin: `--test` 8/8 y escaneo con 0 hallazgos sin suprimir | 30-nov |
+| Compilación tras las correcciones | `npx tsc --noEmit -p tsconfig.json` | Sin errores | 30-nov |
+| Pruebas unitarias del servidor | `npm run test:server` | 402 pasan, 15 fallan (las mismas de la línea base), 5 omitidas | 30-nov |
+| Pruebas API afectadas | `node --test` sobre `product-review`, `user-profile` y `file-upload` | Mismas fallas de línea base; las pruebas adaptadas a D-24 y D-25 pasan | 30-nov |
+| Semgrep tras las correcciones | `--test` y escaneo completo en contenedor Linux | Reglas 8/8; 0 hallazgos sin suprimir; salida 0 | 30-nov |
 | Verificación de excepciones | `node scripts/check-semgrep-exceptions.mjs` | 27 supresiones, 23 excepciones; todas vigentes o temporales | 29-nov |
 | Verificación cruzada de Fases 0 y 2 | Recuento sobre `juice-shop.tm.json`, `requisitos-asvs.md` y capturas | 36 celdas, 18 amenazas, 6/6 STRIDE, 16 flujos, 14 excepciones iniciales; ASVS 3/15/19/3; capturas coinciden | 29-nov |
 
@@ -283,7 +295,7 @@ y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
 | Archivo | Contenido | Estado |
 |---|---|---|
 | `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | Listo |
-| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: `sast_01-vscode_codeql.png`; pendientes `sast_02` a `sast_04`) | En curso |
+| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: `sast_01-vscode_codeql.png` y `sast_02-workflow_fail.png`; pendientes `sast_03` y `sast_04`) | En curso |
 | `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | Pendiente |
 | `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | Pendiente |
 

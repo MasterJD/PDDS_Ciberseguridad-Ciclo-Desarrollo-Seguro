@@ -72,8 +72,11 @@ jobs:
           python-version: '3.12'
 
       - name: Instalar Semgrep (version fija)
+        # semgrep 1.136 importa pkg_resources a traves de opentelemetry-instrumentation;
+        # setuptools >= 81 lo elimino y el binario falla al arrancar. Se fija por debajo.
         run: |
-          python -m pip install --no-cache-dir "semgrep==${SEMGREP_VERSION}"
+          python -m pip install --no-cache-dir "setuptools<81" "semgrep==${SEMGREP_VERSION}"
+          semgrep --version
           mkdir -p reports
 
       # Gate 1: las reglas propias deben pasar sus casos de prueba.
