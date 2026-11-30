@@ -6,7 +6,7 @@
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
 > **Última actualización:** 30-nov-2026
-> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada con el PR #1 fusionado · Fase 1 en curso (1 de 4 documentos) · Fase 4 implementada y con excepciones aprobadas (pendiente: primer run del job `sca` y Dependabot tras el merge) · Fases 5–8 no iniciadas
+> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada (PR #1 fusionado) · Fase 1 en curso (1 de 4 documentos) · Fase 4 cerrada (PR #2 fusionado, job `sca` en verde, Dependabot activo) · Fase 5 en curso · Fases 6–8 no iniciadas
 
 ---
 
@@ -63,8 +63,8 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 | 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/requisitos-asvs.md` | En curso | 40 requisitos con estado inicial y verificación (1 de 4 documentos) | 17001625 | 29-nov-2026 |
 | 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | Completada | 18 amenazas, 6/6 STRIDE, 36 celdas y 16 flujos | 17001625 | 29-nov-2026 |
 | 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | Completada | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-25 aprobadas; captura de VS Code cubierta por `sast_01` (criterio del catedrático: una sola persona hizo la fase); primer run del CI ejecutado (`sast` corregido con `setuptools<81`); PR #1 fusionado (`0233ba4`), 4 checks en verde, Code scanning con 31 alertas aceptadas y capturas `sast_03` a `sast_05` | 17001969 (revisor 17001625) | 29-nov-2026 |
-| 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/`, `.trivyignore.yaml`, `.github/dependabot.yml`, job `sca` | En curso | Lockfiles versionados; SBOM Syft (540 + 540 componentes); Trivy 57 vulnerabilidades, 26 avisos altos o críticos: 17 VEX y 9 excepciones; gate en 0; Dependency-Track con política G4-2 (9 violaciones, todas EX); EX-26 a EX-28 aprobadas; pendiente primer run de `sca` y Dependabot | 17001969 (revisor 17001625) | 29-nov-2026 |
-| 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/` | No iniciada | — | — | — |
+| 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/`, `.trivyignore.yaml`, `.github/dependabot.yml`, job `sca` | Completada | Lockfiles versionados; SBOM Syft (540 + 540 componentes); Trivy 57 vulnerabilidades, 26 avisos altos o críticos: 17 VEX y 9 excepciones; gate en 0; Dependency-Track con política G4-2 (9 violaciones, todas EX); EX-26 a EX-28 aprobadas; PR #2 fusionado con `sca` en verde; Dependabot activo (51 alertas, 16 PR) | 17001969 (revisor 17001625) | 29-nov-2026 |
+| 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/`, `security/iac/` | En curso | Imagen distroless por digest con `USER 65532` y `HEALTHCHECK`; compose sin capacidades y solo lectura; Terraform con IMDSv2, EBS cifrado, SG restringido y buckets cifrados; Trivy config y Checkov en 0 tras corregir | 17001625 (revisor 17001969) | 30-nov-2026 |
 | 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/` | No iniciada | — | — | — |
 | 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `.github/`, `security/politica-de-bloqueo.md` | No iniciada | — | — | — |
 | 8 · Pentest y madurez | Plan + comparación antes/después | `security/pentest-plan.md`, `samm-final.md` | No iniciada | — | — | — |
@@ -162,6 +162,12 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 4 | 29-nov | `security/vex/uuid-8.3.2.openvex.json`, VEX de lodash ampliado, CVE-2022-23540 en EX-26 | Tres altos que Dependency-Track vio y Trivy no (o calificaba MEDIUM) | Gate de Trivy sigue en 0; Dependency-Track sin altos sin decisión |
 | 4 | 29-nov | `scripts/check-semgrep-exceptions.mjs` | Valida también los ignorados de Trivy (G4-4) | 25 supresiones y 10 ignorados, todos con EX vigente (exit 0 tras la firma de EX-26 a EX-28) |
 | 4 | 29-nov | `security/sbom/informe-sca.md` | Umbrales, resultados, licencias, tabla de priorización (26 filas) y VEX | Ningún aviso en CISA KEV (catálogo 2026.11.27); EPSS del 29-nov |
+| 4 | 29-nov | `deliveries/evidence/sca_03-dependabot.png` | Pestaña Dependabot alerts: 51 abiertas con PR vinculados | Mismo inventario que Trivy más 3 de desarrollo |
+| 4 | 29-nov | `.github/dependabot.yml` | `jws` y `base64url` añadidos al `ignore` | El PR #18 actualizaba `express-jwt` y `jsonwebtoken` a través de `jws` pese al `ignore` |
+| 5 | 30-nov | `infra/Dockerfile` | Multietapa sobre distroless por digest, `npm ci` con lockfile, build dentro de la imagen, `USER 65532` y `HEALTHCHECK` | Trivy config 0; Checkov 0; imagen de 536 MB con 110 vulnerabilidades (30 altas o críticas), todas en dependencias fijadas o sin parche |
+| 5 | 30-nov | `infra/docker-compose.yml` | `read_only`, `cap_drop: ALL`, `no-new-privileges`, límites y puerto en loopback | Verificación manual; Trivy 0.76.2 no analiza compose suelto |
+| 5 | 30-nov | `infra/terraform/` | EC2 sin IP pública, IMDSv2, EBS cifrado, SG restringido, rol IAM, KMS y buckets cifrados | Trivy config 0; Checkov 0 con 8 omisiones documentadas |
+| 5 | 30-nov | `security/iac/informe-iac.md` y `security/iac/reportes/` | Antes/después y salidas crudas de Trivy y Checkov | 4 reportes versionados |
 
 ---
 
@@ -199,6 +205,9 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-28 | Umbral HIGH y CRITICAL para vulnerabilidades y licencias *restricted*/*forbidden* | Solo CRITICAL | Con solo CRITICAL pasarían 22 avisos altos, entre ellos el *bypass* de `express-jwt` |
 | D-29 | Lo no explotable se declara con VEX y lo intencional con excepción `EX-nn` caducable | Ignorar todo en `.trivyignore.yaml` | Un VEX es un análisis de ruta que no caduca; una excepción es un riesgo aceptado que exige firma y fecha. `lodash@2.4.2` y `moment@2.0.0` pasaron de excepción a VEX al comprobar las funciones usadas |
 | D-30 | `min-release-age = 7` en `.npmrc` y `cooldown` de 7 días en Dependabot | Mantener EX-22 hasta el 15-dic | Cierra la regla de Semgrep con el control real (npm ≥ 11.10) en vez de prolongar una excepción |
+| D-31 | Imagen distroless con bases fijadas por digest y build dentro de la imagen | Copiar `frontend/dist` precompilado como hace el Dockerfile de upstream | El build desde un clon limpio deja de depender de artefactos locales y el digest elimina la deriva de la base |
+| D-32 | Trivy config y Checkov como gates de IaC, con umbral HIGH/CRITICAL en Trivy | Solo Checkov; solo revisión manual | Dos motores con reglas distintas; Trivy además escanea la imagen. Las omisiones de Checkov quedan en el código con su motivo |
+| D-33 | Terraform de una sola región: sin replicación entre regiones ni notificaciones S3 | Implementar replicación y eventos para pasar todos los checks | El taller no tiene segundo destino ni consumidor de eventos; añadirlos sería coste sin función. Se documentan como omisión, no como hallazgo oculto |
 
 ---
 
@@ -221,6 +230,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | R-13 | Dependency-Track es local: sus datos no viajan con el repositorio | Bajo | El compose y el procedimiento (`informe-sca.md` §6) permiten reconstruirlo; las capturas son la evidencia |
 | R-14 | El job `sca` descarga ~1900 paquetes con `npm ci` y la base de Trivy en cada run | Bajo | Aceptado; añadir caché si el tiempo del pipeline molesta |
 | R-15 | Los VEX dependen del uso actual de cada paquete | Medio | Revisarlos si cambian `routes/order.ts`, el uso de `sanitize-html`, la cadena JWT o el uso de `ethers` |
+| R-16 | Los gates de seguridad pasan en PR que rompen la aplicación o un reto (16 PR de Dependabot en verde, incluido #18) | Medio | Revisar a mano los PR de dependencias; añadir pruebas funcionales al pipeline en la Fase 7 |
 
 ---
 
@@ -293,8 +303,9 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 6. Completar la Fase 1 con los tres documentos restantes: `arquitectura.md`, `dfd.md` (reutiliza
    `amenazas.md` §3.3) y `clasificacion-datos.md`.
 7. ~~Iniciar Fase 3 (secretos + SAST)~~ **Cerrada**: PR #1 fusionado (`0233ba4`), pipeline verde, Code scanning publicado y capturas `sast_01` a `sast_05`.
-7b. ~~Iniciar Fase 4~~ Implementada (ver `security/sbom/informe-sca.md`): lockfiles, SBOM con Syft, Trivy con umbral, 5 VEX, Dependabot. Dependency-Track listo (`sca_01`, `sca_02`). EX-26 a EX-28 aprobadas. Falta: primer run del job `sca` y activar Dependabot tras el merge (`sca_03`).
-8. Preparar el documento técnico PDF (15–25 p.) y el ensayo de defensa.
+7b. ~~Iniciar Fase 4~~ **Cerrada**: PR #2 fusionado, job `sca` en verde en `main`, Dependabot activo y `sca_03` tomada. PR #18 cerrado sin fusionar (EX-26). Queda decidir los demás PR de Dependabot (triaje en `informe-sca.md` §5.3).
+7c. Fase 5 en curso: `infra/` con Dockerfile distroless, compose y Terraform; Trivy config y Checkov en 0; job `iac` añadido. Falta escanear la imagen y abrir el PR #3.
+8. Preparar el documento técnico PDF (15-25 p.) y el ensayo de defensa.
 
 ---
 

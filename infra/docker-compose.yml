@@ -1,0 +1,54 @@
+# Despliegue local endurecido (Fase 5).
+#   docker compose -f infra/docker-compose.yml up -d --build
+# El contenedor corre sin privilegios, con el sistema de archivos de solo lectura y
+# volúmenes nombrados solo para los directorios que la aplicación escribe.
+
+services:
+  juice-shop:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    image: juice-shop:ssdlc
+    container_name: juice-shop
+    user: "65532:65532"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 2.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    volumes:
+      - juice-data:/app/data
+      - juice-logs:/app/logs
+      - juice-uploads:/app/uploads
+      - juice-ftp:/app/ftp
+    healthcheck:
+      test:
+        - CMD
+        - /nodejs/bin/node
+        - -e
+        - "fetch('http://127.0.0.1:3000/rest/admin/application-version').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  juice-data:
+  juice-logs:
+  juice-uploads:
+  juice-ftp:

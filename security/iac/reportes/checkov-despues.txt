@@ -1,0 +1,8 @@
+terraform scan results:
+
+Passed checks: 75, Failed checks: 0, Skipped checks: 8
+
+dockerfile scan results:
+
+Passed checks: 53, Failed checks: 0, Skipped checks: 0
+

@@ -28,6 +28,7 @@ env:
   SYFT_SHA256: ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
   TRIVY_VERSION: 0.76.2
   TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+  CHECKOV_VERSION: 3.4.12
 
 jobs:
   secretos:
@@ -115,6 +116,46 @@ jobs:
         with:
           sarif_file: reports/semgrep.sarif
           category: semgrep
+
+  iac:
+    name: iac (trivy + checkov)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [secretos, sast]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Trivy (version y suma de verificacion fijas)
+        run: |
+          curl -sSfL -o trivy.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tar.gz" | sha256sum -c -
+          tar -xzf trivy.tar.gz trivy
+          ./trivy --version
+          mkdir -p reports
+
+      # Gate G5-1: Dockerfile, compose y Terraform sin hallazgos HIGH ni CRITICAL.
+      - name: Trivy config (Dockerfile, compose y Terraform)
+        run: |
+          ./trivy config --format json --output reports/trivy-iac.json infra/
+          ./trivy config --exit-code 1 --severity HIGH,CRITICAL --format table infra/
+
+      - name: Instalar Checkov (version fija)
+        run: python -m pip install --no-cache-dir "checkov==${CHECKOV_VERSION}"
+
+      # Gate G5-2: Checkov sobre Terraform y Dockerfile. Las omisiones van en el codigo con su motivo.
+      - name: Checkov (Terraform y Dockerfile)
+        run: |
+          checkov -d infra --framework terraform dockerfile --compact \
+            --output json --output-file-path reports/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: iac-reportes
+          path: reports/*.json
+          if-no-files-found: ignore
 
   politica-excepciones:
     name: politica de excepciones

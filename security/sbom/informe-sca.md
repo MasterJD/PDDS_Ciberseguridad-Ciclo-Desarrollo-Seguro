@@ -167,9 +167,49 @@ workflow están fijadas por SHA; Dependabot actualiza SHA y comentario de versi�
 coherente con `min-release-age = 7`. Se ignoran `express-jwt`, `jsonwebtoken`, `sanitize-html` y `marsdb` (EX-26
 a EX-28) para no proponer PR que rompan los retos; sus alertas siguen visibles.
 
-**Activación.** Las actualizaciones de versión empiezan cuando el archivo llega a la rama por defecto (`main`).
-Las alertas y las actualizaciones de seguridad se activan en *Settings → Code security → Dependabot alerts* y
-*Dependabot security updates*. Captura pendiente: `sca_03-dependabot.png`.
+**Activación (29-nov-2026, tras el merge del PR #2).** Alertas y actualizaciones de seguridad activadas en
+*Settings → Code security*. Captura: `deliveries/evidence/sca_03-dependabot.png`.
+
+### 5.1 Primer resultado
+
+**51 alertas abiertas.** Son las mismas que reporta Trivy (y ya están decididas con VEX o `EX-nn`), más tres de
+dependencias de desarrollo que el SBOM no incluye porque Syft omite las de desarrollo:
+`@cyclonedx/cyclonedx-npm` (2 altas, CVE-2026-55849 y CVE-2026-71538) y `minimatch` (1 media).
+
+**16 PR abiertos:** 6 de seguridad (#13 a #18) y 10 de versión (#3 a #12). El pipeline pasó en todos, lo que
+confirma una limitación: **los gates de seguridad no detectan que una actualización rompa la aplicación o un
+reto**, porque el pipeline no ejecuta las pruebas funcionales.
+
+**Ejecuciones de Dependabot marcadas en rojo, y por qué no son fallos del pipeline:**
+
+| Ejecución | Resultado de Dependabot | Lectura |
+|---|---|---|
+| `jsonwebtoken`, `sanitize-html` | `all_versions_ignored` | El `ignore` de EX-26 y EX-27 funciona; Dependabot lo informa como error |
+| `uuid` | `security_update_not_possible`: `nyc` (desarrollo) exige `uuid@^8` | Cubierto por `uuid-8.3.2.openvex.json` |
+| `minimatch` | `security_update_not_possible`: la ruta de actualización sigue resolviendo 9.0.9 | Dependencia de desarrollo; no llega a la imagen |
+
+### 5.2 Hueco encontrado: el PR #18 saltó el `ignore`
+
+El PR #18 ("Bump jws, express-jwt and jsonwebtoken") actualiza `express-jwt` 0.1.3 → 8.5.1 y `jsonwebtoken`
+0.4.0 → 9.0.3 aunque ambos estén ignorados. Llegó como actualización de seguridad de **`jws`**, que no estaba en
+la lista, y Dependabot arrastró a los paquetes padre. Fusionarlo elimina los retos de JWT que protege EX-26.
+Corrección: `jws` y `base64url` se añadieron al `ignore` de `.github/dependabot.yml`, y el PR #18 se cerró sin
+fusionar el 29-nov-2026, con un comentario que remite a EX-26.
+
+### 5.3 Triaje de los PR de seguridad
+
+| PR | Cambio | Qué corrige | Recomendación |
+|---|---|---|---|
+| #18 | `jws`, `express-jwt`, `jsonwebtoken` | Avisos de EX-26 | **Cerrado** sin fusionar: rompía los retos de JWT |
+| #14 | `@cyclonedx/cyclonedx-npm` 4.2.1 → 6.0.0 | 2 altas de desarrollo | Fusionar tras comprobar `npm run sbom`: solo se usa al construir la imagen |
+| #16 | `crypto-js` y `pdfkit` | Avisos cubiertos por VEX | Candidato a remediación (Fase 7): probar la generación del PDF de pedidos |
+| #17 | `tar` y `sqlite3` | Avisos cubiertos por VEX | Candidato a remediación (Fase 7): probar arranque y pruebas de API (módulo nativo) |
+| #15 | `@tootallnate/once` y `sqlite3` | 1 baja | Junto con #17 |
+| #13 | `file-type` 16.5.4 → 21.3.2 | 1 media | Revisar con cuidado: a partir de la 17 el paquete es solo ESM y puede romper los `require` |
+
+Los PR de versión (#3 a #12) son saltos mayores (`vitest` 5, `@fortawesome` 7, `js-yaml` 5, `config` 5…) y quedan
+para después de la entrega: requieren pruebas funcionales completas. Los que se fusionen con evidencia de
+"antes y después" cuentan para las 5 correcciones de la Fase 7.
 
 ---
 
@@ -240,7 +280,7 @@ los datos).
 | EX-23 (MD5 de `scripts/package.mjs`) | Sigue temporal hasta el 15-dic-2026 |
 | EX-26 a EX-28 | **Aprobadas** por 17001625 |
 | Dependency-Track | **Hecho**: SBOM subidos, OSV activado, política G4-2 y capturas `sca_01` y `sca_02` |
-| Captura `sca_03` (Dependabot) | Pendiente: requiere el merge a `main` |
+| Dependabot | **Activado**: 51 alertas, 16 PR; `sca_03` tomada; PR #18 cerrado y `ignore` ampliado con `jws` y `base64url` |
 | MEDIUM y LOW (`file-type`, `hbs`, `uuid`, `notevil`, `messageformat`, `@tootallnate/once`, `elliptic`) | Reportadas, sin gate; Dependabot las propondrá |
 
 ---
@@ -257,5 +297,5 @@ los datos).
 - [x] EX-22 retirada y R-02 cerrada.
 - [x] EX-26 a EX-28 aprobadas por el revisor.
 - [x] Dependency-Track en marcha, SBOM subido y política configurada (`sca_01`, `sca_02`).
-- [ ] Dependabot activado en el repositorio tras el merge.
-- [ ] Captura `sca_03` (Dependabot) y del primer run del job `sca`.
+- [x] Dependabot activado en el repositorio tras el merge (51 alertas, 16 PR).
+- [x] Captura `sca_03` (Dependabot); el job `sca` pasó en el PR #2 y en `main`.
