@@ -1,0 +1,48 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/blob/main/security/vex/moment-2.0.0.openvex.json",
+  "author": "Equipo SSDLC Juice Shop (autor 17001969, revisor 17001625)",
+  "timestamp": "2026-11-29T22:00:00-06:00",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2017-18214"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/moment@2.0.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "moment@2.0.0 solo llega por express-jwt@0.1.3 -> jsonwebtoken@0.1.0, que llama a moment() sin argumentos y a .add('minutes', n).utc().unix() para calcular exp e iat. Las CVE requieren analizar una cadena controlada por el usuario (ReDoS, CVE-2017-18214 y CVE-2016-4055) o pasarla a moment.locale() (CVE-2022-24785); ninguna ruta lo hace. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-24785"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/moment@2.0.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "moment@2.0.0 solo llega por express-jwt@0.1.3 -> jsonwebtoken@0.1.0, que llama a moment() sin argumentos y a .add('minutes', n).utc().unix() para calcular exp e iat. Las CVE requieren analizar una cadena controlada por el usuario (ReDoS, CVE-2017-18214 y CVE-2016-4055) o pasarla a moment.locale() (CVE-2022-24785); ninguna ruta lo hace. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2016-4055"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/moment@2.0.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "moment@2.0.0 solo llega por express-jwt@0.1.3 -> jsonwebtoken@0.1.0, que llama a moment() sin argumentos y a .add('minutes', n).utc().unix() para calcular exp e iat. Las CVE requieren analizar una cadena controlada por el usuario (ReDoS, CVE-2017-18214 y CVE-2016-4055) o pasarla a moment.locale() (CVE-2022-24785); ninguna ruta lo hace. Analisis: security/sbom/informe-sca.md seccion 4."
+    }
+  ]
+}

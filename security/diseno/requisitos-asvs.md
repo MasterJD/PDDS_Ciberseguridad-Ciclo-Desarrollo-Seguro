@@ -35,7 +35,7 @@ la Fase 8.
 |---|---|---|
 | SAST | Semgrep (reglas propias + `p/owasp-top-ten`) y CodeQL | 3 |
 | Secretos | gitleaks y GitHub secret scanning | 3 |
-| SCA | Syft + Grype, Dependabot, VEX | 4 |
+| SCA | Syft + Trivy, Dependabot, VEX | 4 |
 | IaC y contenedor | Checkov/KICS, Trivy, Hadolint | 5 |
 | DAST | OWASP ZAP (pasivo y activo, con contexto autenticado) | 6 |
 | Revisión y prueba manual | Checklist por requisito y evidencia en `deliveries/evidence/` | 3–7 |
@@ -132,7 +132,7 @@ criptografía, errores y archivos. Los demás amplían el catálogo.
 | REQ-34 | No cumple | finale-rest persiste el body sin validar esquema | SAST + prueba | T-10 |
 | REQ-35 | Parcial | Distroless y usuario 65532, sin digest ni FS de solo lectura (`Dockerfile`) | Checkov + Trivy | T-13, T-14 |
 | REQ-36 | Parcial | `npm run sbom` se ejecuta en el build, pero el SBOM no se versiona por entrega | Revisión del build | T-12 |
-| REQ-37 | No verificable | Sin lockfile no hay versiones exactas que analizar | Grype + Dependabot | T-12 |
+| REQ-37 | No verificable | Sin lockfile no hay versiones exactas que analizar | Trivy + Dependabot | T-12 |
 | REQ-38 | Parcial | `errorhandler` activo y `npm start` no fija `NODE_ENV` | ZAP + revisión | T-08 |
 | REQ-39 | Parcial | `helmet.noSniff()` y `helmet.frameguard()`, sin HSTS ni CSP (`server.ts:187-190`) | ZAP + revisión | T-07 |
 | REQ-40 | No cumple | `cors()` sin opciones (`server.ts:183-184`) | Revisión + ZAP | - |

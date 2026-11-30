@@ -1,11 +1,15 @@
 name: devsecops
 
-# Pipeline de seguridad. Fase 3: secretos, SAST y verificacion de excepciones.
-# Las Fases 4 a 6 agregan sca, build, iac y dast con `needs` sobre estos jobs.
-# Umbrales de bloqueo documentados en security/sast/hallazgos-sast.md (seccion 2).
+# Pipeline de seguridad. Fase 3: secretos, SAST y verificacion de excepciones. Fase 4: SBOM y SCA.
+# Las Fases 5 y 6 agregan build, iac y dast con `needs` sobre estos jobs.
+# Umbrales: security/sast/hallazgos-sast.md (seccion 2) y security/sbom/informe-sca.md (seccion 2).
 
 on:
   pull_request:
+    branches: [main]
+  # Analiza tambien la rama por defecto: sin esto, la pagina Security -> Code scanning
+  # queda vacia hasta que se fusione el PR y se ejecute un push a main.
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -20,6 +24,10 @@ env:
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
   SEMGREP_VERSION: 1.136.0
+  SYFT_VERSION: 1.57.2
+  SYFT_SHA256: ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
+  TRIVY_VERSION: 0.76.2
+  TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
 
 jobs:
   secretos:
@@ -121,6 +129,84 @@ jobs:
         with:
           node-version: '24'
 
-      # Gate: toda supresion debe citar una excepcion EX-nn en estado Vigente o Temporal y no caducada.
-      - name: Verificar supresiones de Semgrep
+      # Gate: toda supresion de Semgrep e ignorado de Trivy debe citar una EX-nn Vigente o Temporal y no caducada.
+      - name: Verificar supresiones de Semgrep e ignorados de Trivy
         run: node scripts/check-semgrep-exceptions.mjs
+
+  sca:
+    name: sca (syft + trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [secretos, sast]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      # Gate G4-3: los lockfiles existen y estan sincronizados con package.json (npm ci falla si no).
+      - name: Verificar lockfiles
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund --legacy-peer-deps --prefix frontend
+
+      - name: Instalar Syft y Trivy (versiones y sumas de verificacion fijas)
+        run: |
+          curl -sSfL -o syft.tar.gz "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+          echo "${SYFT_SHA256}  syft.tar.gz" | sha256sum -c -
+          curl -sSfL -o trivy.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tar.gz" | sha256sum -c -
+          tar -xzf syft.tar.gz syft
+          tar -xzf trivy.tar.gz trivy
+          rm -rf node_modules frontend/node_modules
+          mkdir -p reports/sbom
+
+      # Gate G4-1: el SBOM CycloneDX se genera y no esta vacio.
+      - name: Generar SBOM CycloneDX
+        run: |
+          ./syft scan dir:. --exclude './frontend/**' --exclude './test/**' --exclude './cypress/**' \
+            -o cyclonedx-json=reports/sbom/backend.cdx.json -q
+          ./syft scan dir:frontend -o cyclonedx-json=reports/sbom/frontend.cdx.json -q
+          for f in backend frontend; do
+            test -s "reports/sbom/$f.cdx.json"
+            node -e "const s=require('./reports/sbom/$f.cdx.json'); if (s.bomFormat !== 'CycloneDX' || !s.components?.length) process.exit(1); console.log('$f', s.components.length, 'componentes')"
+          done
+
+      - name: Reporte completo de vulnerabilidades y licencias (no es gate)
+        run: |
+          VEX_ARGS=$(for f in security/vex/*.openvex.json; do printf -- '--vex %s ' "$f"; done)
+          for f in backend frontend; do
+            ./trivy sbom --quiet --scanners vuln --ignorefile .trivyignore.yaml $VEX_ARGS \
+              --format json --output "reports/trivy-$f.json" "reports/sbom/$f.cdx.json"
+            ./trivy sbom --quiet --scanners license --format json --output "reports/trivy-lic-$f.json" "reports/sbom/$f.cdx.json"
+          done
+
+      # Gate G4-2: cualquier vulnerabilidad HIGH o CRITICAL sin VEX ni excepcion EX-nn bloquea.
+      - name: Gate de vulnerabilidades (HIGH y CRITICAL)
+        run: |
+          VEX_ARGS=$(for f in security/vex/*.openvex.json; do printf -- '--vex %s ' "$f"; done)
+          for f in backend frontend; do
+            ./trivy sbom --quiet --scanners vuln --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml $VEX_ARGS \
+              --exit-code 1 --format table "reports/sbom/$f.cdx.json"
+          done
+
+      # Gate G4-5: licencias de categoria restricted (HIGH) o forbidden (CRITICAL) bloquean, salvo LIC-nn.
+      - name: Gate de licencias
+        run: |
+          for f in backend frontend; do
+            ./trivy sbom --quiet --scanners license --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml \
+              --exit-code 1 --format table "reports/sbom/$f.cdx.json"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: sbom-y-sca
+          path: |
+            reports/sbom/*.cdx.json
+            reports/trivy-*.json
+          if-no-files-found: ignore
+

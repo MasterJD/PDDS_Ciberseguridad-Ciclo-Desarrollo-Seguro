@@ -1,0 +1,22 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/blob/main/security/vex/uuid-8.3.2.openvex.json",
+  "author": "Equipo SSDLC Juice Shop (autor 17001969, revisor 17001625)",
+  "timestamp": "2026-11-29T22:30:00-06:00",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-41907"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/uuid@8.3.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "uuid@8.3.2 solo llega por sequelize@6.37.8, que llama a uuid.v1() y uuid.v4() sin bufer externo (node_modules/sequelize/lib). La CVE afecta a v3, v5 y v6 cuando reciben un bufer y un offset del llamador; ninguna ruta los usa y la aplicacion no importa uuid directamente. Trivy la califica MEDIUM; Dependency-Track (OSV) HIGH. Analisis: security/sbom/informe-sca.md seccion 4."
+    }
+  ]
+}

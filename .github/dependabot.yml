@@ -1,0 +1,36 @@
+# Dependabot: actualizaciones semanales de dependencias npm (backend y frontend) y de GitHub Actions.
+# cooldown de 7 dias, coherente con min-release-age = 7 en .npmrc (cadena de suministro, T-12).
+# Las dependencias vulnerables a proposito (EX-26 a EX-28) se ignoran para no romper los retos; sus
+# alertas de seguridad siguen visibles en Security -> Dependabot.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels: [dependencias, fase-4]
+    ignore:
+      - dependency-name: express-jwt     # EX-26
+      - dependency-name: jsonwebtoken    # EX-26
+      - dependency-name: sanitize-html   # EX-27
+      - dependency-name: marsdb          # EX-28
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels: [dependencias, fase-4]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [dependencias, fase-4]

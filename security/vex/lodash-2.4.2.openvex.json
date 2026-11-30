@@ -1,0 +1,74 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/blob/main/security/vex/lodash-2.4.2.openvex.json",
+  "author": "Equipo SSDLC Juice Shop (autor 17001969, revisor 17001625)",
+  "timestamp": "2026-11-29T22:00:00-06:00",
+  "version": 2,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2021-23337"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/lodash@2.4.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "lodash@2.4.2 solo llega por sanitize-html@1.4.2, que usa unicamente _.contains, _.defaults, _.each, _.filter y _.has (node_modules/sanitize-html/index.js). Las CVE afectan a _.template (CVE-2021-23337), _.zipObjectDeep (CVE-2020-8203, detectada por Dependency-Track via NVD), _.defaultsDeep (CVE-2019-10744) y _.merge/_.mergeWith/_.defaultsDeep (CVE-2018-16487, CVE-2018-3721); ninguna de esas funciones se invoca. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2019-10744"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/lodash@2.4.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "lodash@2.4.2 solo llega por sanitize-html@1.4.2, que usa unicamente _.contains, _.defaults, _.each, _.filter y _.has (node_modules/sanitize-html/index.js). Las CVE afectan a _.template (CVE-2021-23337), _.zipObjectDeep (CVE-2020-8203, detectada por Dependency-Track via NVD), _.defaultsDeep (CVE-2019-10744) y _.merge/_.mergeWith/_.defaultsDeep (CVE-2018-16487, CVE-2018-3721); ninguna de esas funciones se invoca. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2018-16487"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/lodash@2.4.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "lodash@2.4.2 solo llega por sanitize-html@1.4.2, que usa unicamente _.contains, _.defaults, _.each, _.filter y _.has (node_modules/sanitize-html/index.js). Las CVE afectan a _.template (CVE-2021-23337), _.zipObjectDeep (CVE-2020-8203, detectada por Dependency-Track via NVD), _.defaultsDeep (CVE-2019-10744) y _.merge/_.mergeWith/_.defaultsDeep (CVE-2018-16487, CVE-2018-3721); ninguna de esas funciones se invoca. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2018-3721"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/lodash@2.4.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "lodash@2.4.2 solo llega por sanitize-html@1.4.2, que usa unicamente _.contains, _.defaults, _.each, _.filter y _.has (node_modules/sanitize-html/index.js). Las CVE afectan a _.template (CVE-2021-23337), _.zipObjectDeep (CVE-2020-8203, detectada por Dependency-Track via NVD), _.defaultsDeep (CVE-2019-10744) y _.merge/_.mergeWith/_.defaultsDeep (CVE-2018-16487, CVE-2018-3721); ninguna de esas funciones se invoca. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2020-8203"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/lodash@2.4.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "lodash@2.4.2 solo llega por sanitize-html@1.4.2, que usa unicamente _.contains, _.defaults, _.each, _.filter y _.has (node_modules/sanitize-html/index.js). Las CVE afectan a _.template (CVE-2021-23337), _.zipObjectDeep (CVE-2020-8203, detectada por Dependency-Track via NVD), _.defaultsDeep (CVE-2019-10744) y _.merge/_.mergeWith/_.defaultsDeep (CVE-2018-16487, CVE-2018-3721); ninguna de esas funciones se invoca. Analisis: security/sbom/informe-sca.md seccion 4."
+    }
+  ]
+}

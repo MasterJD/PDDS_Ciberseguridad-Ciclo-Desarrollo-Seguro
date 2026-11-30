@@ -5,8 +5,8 @@
 >
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
-> **Última actualización:** 29-nov-2026
-> **Estado global:** base limpia preparada · Fase 0 completada con evidencia · Fase 2 completada · Fase 1 en curso (1 de 4 documentos) · Fase 3 implementada y con excepciones aprobadas, pendiente de capturas · Fases 4–8 no iniciadas
+> **Última actualización:** 30-nov-2026
+> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada con el PR #1 fusionado · Fase 1 en curso (1 de 4 documentos) · Fase 4 implementada y con excepciones aprobadas (pendiente: primer run del job `sca` y Dependabot tras el merge) · Fases 5–8 no iniciadas
 
 ---
 
@@ -62,8 +62,8 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 | 0 · Madurez inicial | Tabla SAMM actual vs objetivo | `security/madurez/samm-inicial.md`, `deliveries/evidence/` | Completada | `9eb88dc` (rama `stage`); verificada el 29-nov | 17001625 | 18-nov-2026 |
 | 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/requisitos-asvs.md` | En curso | 40 requisitos con estado inicial y verificación (1 de 4 documentos) | 17001625 | 29-nov-2026 |
 | 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | Completada | 18 amenazas, 6/6 STRIDE, 36 celdas y 16 flujos | 17001625 | 29-nov-2026 |
-| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | En curso | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-25 aprobadas; captura de VS Code cubierta por `sast_01` (criterio del catedrático: una sola persona hizo la fase); primer run del CI ejecutado (`sast` corregido con `setuptools<81`); pendiente: re-ejecución en verde y capturas del CI | 17001969 (revisor 17001625) | 29-nov-2026 |
-| 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/` | No iniciada | — | — | — |
+| 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | Completada | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-25 aprobadas; captura de VS Code cubierta por `sast_01` (criterio del catedrático: una sola persona hizo la fase); primer run del CI ejecutado (`sast` corregido con `setuptools<81`); PR #1 fusionado (`0233ba4`), 4 checks en verde, Code scanning con 31 alertas aceptadas y capturas `sast_03` a `sast_05` | 17001969 (revisor 17001625) | 29-nov-2026 |
+| 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/`, `.trivyignore.yaml`, `.github/dependabot.yml`, job `sca` | En curso | Lockfiles versionados; SBOM Syft (540 + 540 componentes); Trivy 57 vulnerabilidades, 26 avisos altos o críticos: 17 VEX y 9 excepciones; gate en 0; Dependency-Track con política G4-2 (9 violaciones, todas EX); EX-26 a EX-28 aprobadas; pendiente primer run de `sca` y Dependabot | 17001969 (revisor 17001625) | 29-nov-2026 |
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/` | No iniciada | — | — | — |
 | 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/` | No iniciada | — | — | — |
 | 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `.github/`, `security/politica-de-bloqueo.md` | No iniciada | — | — | — |
@@ -142,7 +142,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 1 | 29-nov | `security/diseno/requisitos-asvs.md` | 40 requisitos ASVS 4.0.3 con estado inicial, evidencia y mapeo a amenazas | 3 cumplen, 15 parciales, 19 no cumplen, 3 no verificables |
 | 3 | 29-nov | `.semgrep/rules/juice-shop.yml` | 9 reglas propias (hash débil, claves embebidas, SQL por plantilla, XXE, SSRF, cookie, CORS, `eval`) con amenaza, ASVS y CWE en `metadata` | `semgrep --test`: 8/8; la novena (`generic`) se valida con el escaneo completo |
 | 3 | 29-nov | `.semgrep/tests/juice-shop.ts`, `.semgrepignore` | Casos `ruleid`/`ok` de cada regla y alcance del análisis | Excluye `test/`, `cypress/`, dependencias y traducciones |
-| 3 | 29-nov | `.github/workflows/devsecops.yml` | Jobs `secretos`, `sast` y `politica-excepciones`; PR hacia `main`; `contents: read`; acciones por SHA; sin `\|\| true` | Ejecutado en el PR #1 (run `46336854595`): `secretos` y `politica-excepciones` en verde; `sast` falló por el arranque de Semgrep, corregido en la fila siguiente |
+| 3 | 29-nov | `.github/workflows/devsecops.yml` | Jobs `secretos`, `sast` y `politica-excepciones`; PR y push a `main`; `contents: read`; acciones por SHA; sin `\|\| true` | Ejecutado en el PR #1 (run `46336854595`): `secretos` y `politica-excepciones` en verde; `sast` falló por el arranque de Semgrep, corregido en la fila siguiente |
 | 3 | 29-nov | `.gitleaks.toml`, `.gitleaksignore` | Exclusión de fixtures de pruebas y 11 huellas permitidas (EX-13, EX-14, EX-24, EX-25) | gitleaks 8.30.1: `dir` y `git --all` sin hallazgos; prueba negativa con una clave falsa detecta 1 |
 | 3 | 29-nov | `scripts/check-semgrep-exceptions.mjs` | Verifica que cada `nosemgrep` cite una `EX-nn` vigente o temporal y no caducada | 27 supresiones leídas; tras la aprobación de EX-15 a EX-23 debe pasar (ver verificación siguiente) |
 | 3 | 29-nov | 17 archivos de código y configuración | 27 comentarios `// nosemgrep: <regla> -- EX-nn` en la línea anterior a cada hallazgo | Escaneo local: código de salida 0 con supresiones; 1 al añadir un `md5` sin excepción |
@@ -150,6 +150,18 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 3 | 29-nov | `security/threat-model/excepciones.md` §5.1 | EX-15 a EX-23 (5 de clase B/D, 4 temporales al 15-dic) y clase D de falso positivo | Aprobadas por 17001625 (EX-15 a EX-19 `Vigente`, EX-20 a EX-23 `Temporal`) |
 | 3 | 29-nov | `deliveries/evidence/sast_01-vscode_codeql.png` | Extensión CodeQL en VS Code (17001969): `js/sql-injection` con 13 resultados, incluido `routes/login.ts:35` | CodeQL CLI 2.27.6; además detecta inyección NoSQL en `likeProductReviews.ts` y `updateProductReviews.ts` que Semgrep no vio |
 | 3 | 29-nov | `.github/workflows/devsecops.yml` (job `sast`) | Se fija `setuptools<81` y se ejecuta `semgrep --version` tras instalar | Reproducido en contenedor Linux: sin el pin, `ModuleNotFoundError: pkg_resources`; con el pin, `--test` 8/8 y escaneo con 0 hallazgos sin suprimir |
+| 4 | 29-nov | `package-lock.json`, `frontend/package-lock.json` | Lockfiles versionados (1249 y 862 paquetes); se quitaron de `.gitignore` y `frontend/.gitignore` | `npm ci --ignore-scripts`: 1224 y 713 paquetes instalados |
+| 4 | 29-nov | `.npmrc`, `frontend/.npmrc` | `min-release-age = 7` en lugar de `package-lock=false`; sin comentarios `nosemgrep` | Semgrep 1.136.0: 29 hallazgos, todos suprimidos (exit 0); EX-22 retirada |
+| 4 | 29-nov | `security/sbom/backend.cdx.json`, `frontend.cdx.json` | SBOM CycloneDX 1.7 generados con Syft 1.57.2 (dependencias de ejecución) | 540 componentes cada uno, 30 comunes |
+| 4 | 29-nov | `security/vex/*.openvex.json` (5) | OpenVEX `not_affected` para `tar`, `crypto-js`, `lodash`, `moment` y `ws` | 17 avisos altos o críticos; la ruta de cada uno se verificó en el código |
+| 4 | 29-nov | `.trivyignore.yaml` | 9 ignorados por CVE y purl con `expired_at` y `statement: "EX-nn"` (EX-26 a EX-28) y LIC-01 (WTFPL) | Trivy 0.76.2: gate HIGH/CRITICAL en 0 en ambos SBOM; quitar EX-28 o el VEX de `tar` devuelve 1 |
+| 4 | 29-nov | `.github/workflows/devsecops.yml` (job `sca`) | `npm ci`, Syft y Trivy con versión y SHA-256 fijos, gates G4-1 a G4-3 y G4-5, artefacto `sbom-y-sca` | YAML válido; pasos simulados en local con exit 0. **Aún no ejecutado en GitHub** |
+| 4 | 29-nov | `.github/dependabot.yml` | npm (`/` y `/frontend`) y GitHub Actions, semanal, `cooldown` 7 días; ignora EX-26 a EX-28 | Se activa al llegar a `main` |
+| 4 | 29-nov | `security/sbom/dependency-track.yml` | Dependency-Track 5.2.2 + PostgreSQL en `127.0.0.1`; OSV npm activado; política "Severidad alta o critica (G4-2)" | 2 proyectos de 540 componentes; backend 80 hallazgos, 9 violaciones `FAIL` (todas EX-26 a EX-28); frontend 0 |
+| 4 | 29-nov | `deliveries/evidence/sca_01-dependency-track.png`, `sca_02-politica.png` | Portafolio y *Policy Violation Audit* | Capturas solo de la ventana de Safari |
+| 4 | 29-nov | `security/vex/uuid-8.3.2.openvex.json`, VEX de lodash ampliado, CVE-2022-23540 en EX-26 | Tres altos que Dependency-Track vio y Trivy no (o calificaba MEDIUM) | Gate de Trivy sigue en 0; Dependency-Track sin altos sin decisión |
+| 4 | 29-nov | `scripts/check-semgrep-exceptions.mjs` | Valida también los ignorados de Trivy (G4-4) | 25 supresiones y 10 ignorados, todos con EX vigente (exit 0 tras la firma de EX-26 a EX-28) |
+| 4 | 29-nov | `security/sbom/informe-sca.md` | Umbrales, resultados, licencias, tabla de priorización (26 filas) y VEX | Ningún aviso en CISA KEV (catálogo 2026.11.27); EPSS del 29-nov |
 
 ---
 
@@ -183,6 +195,10 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-24 | Un reto inexistente deshabilita su código: `getChallengeEnablementStatus(undefined)` devuelve `false` | Dejar la comprobación como estaba y aceptar el `eval` alcanzable; borrar el código vulnerable | Con el catálogo vacío no hay mecánica que justifique ejecución de código del servidor. El arreglo es de una condición, no borra la mecánica: si se recarga el catálogo, vuelve a funcionar. Desactiva también la extracción ZIP y el sandbox B2B |
 | D-25 | Validar que el id de las reseñas sea cadena antes de consultar MarsDB | Registrar una excepción para la inyección NoSQL | Cualquier usuario autenticado podía modificar reseñas ajenas con `{ $ne: null }` y `multi: true`; la mecánica del reto está deshabilitada, así que la corrección no quita nada al taller |
 | D-26 | La exclusión de `test/` en gitleaks es alcance del escaneo, no una excepción | Permitir 64 huellas una por una | Los fixtures no se ejecutan ni se sirven y sus credenciales son de ejemplo; se documenta en `excepciones.md` §5.2 para resolver el choque con la regla de ámbito mínimo |
+| D-27 | Trivy como escáner de dependencias, sobre el SBOM de Syft | Grype (propuesto en la guía); `npm audit` | Elección del equipo; Trivy cubre vulnerabilidades y licencias en una herramienta, acepta OpenVEX con `--vex` y se reutiliza en la Fase 5 para la imagen y la IaC |
+| D-28 | Umbral HIGH y CRITICAL para vulnerabilidades y licencias *restricted*/*forbidden* | Solo CRITICAL | Con solo CRITICAL pasarían 22 avisos altos, entre ellos el *bypass* de `express-jwt` |
+| D-29 | Lo no explotable se declara con VEX y lo intencional con excepción `EX-nn` caducable | Ignorar todo en `.trivyignore.yaml` | Un VEX es un análisis de ruta que no caduca; una excepción es un riesgo aceptado que exige firma y fecha. `lodash@2.4.2` y `moment@2.0.0` pasaron de excepción a VEX al comprobar las funciones usadas |
+| D-30 | `min-release-age = 7` en `.npmrc` y `cooldown` de 7 días en Dependabot | Mantener EX-22 hasta el 15-dic | Cierra la regla de Semgrep con el control real (npm ≥ 11.10) en vez de prolongar una excepción |
 
 ---
 
@@ -191,7 +207,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | ID | Deuda / riesgo | Impacto | Plan |
 |---|---|---|---|
 | R-01 | Pruebas de API/E2E que asumen retos concretos fallarán | Medio | Excluirlas de los gates o adaptarlas; registrar en el informe |
-| R-02 | `package-lock.json` está ignorado (y `.npmrc` define `package-lock=false`) | Alto (SCA) | Decidir en la Fase 4: quitarlo de `.npmrc`/`.gitignore` para tener `npm ci` reproducible y SCA sobre versiones exactas |
+| R-02 | `package-lock.json` estaba ignorado (y `.npmrc` definía `package-lock=false`) | Cerrada (29-nov) | Lockfiles versionados en la Fase 4; `npm ci` reproducible |
 | R-03 | Clave privada RSA embebida en `lib/insecurity.ts` | Crítico | Amenaza T-02; excepción temporal EX-13 y EX-14 hasta mover la clave a un fixture y leerla del entorno (Fase 7) |
 | R-04 | `data/static/i18n/` conserva textos de retos | Bajo | Inertes; se documenta la decisión |
 | R-05 | `frontend` requiere `--legacy-peer-deps` y Node ≥ 22.22.3 (Angular 22) | Bajo | Fijar Node 24 LTS en CI; revisar el conflicto de peers al versionar el lockfile |
@@ -202,6 +218,9 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | R-10 | El `eval` de `routes/userProfile.ts` seguía activo con el catálogo vacío porque `isChallengeEnabled(undefined)` devolvía `true` | Cerrada | Resuelta el 30-nov con D-24: sin reto no se ejecuta el código; el `eval` se retira en la Fase 7 |
 | R-11 | Las huellas de gitleaks dependen del número de línea | Medio | Regenerarlas si se editan `lib/insecurity.ts`, `routes/login.ts`, `users.yml`, `passkey-providers.ts` o `faucet.component.ts` (procedimiento en `hallazgos-sast.md` §4) |
 | R-12 | EX-20 a EX-23 caducan el 15-dic-2026: el job `politica-excepciones` falla si no se corrigen o renuevan | Medio | Cerrarlas en las Fases 4 y 7 o renovarlas con nueva firma |
+| R-13 | Dependency-Track es local: sus datos no viajan con el repositorio | Bajo | El compose y el procedimiento (`informe-sca.md` §6) permiten reconstruirlo; las capturas son la evidencia |
+| R-14 | El job `sca` descarga ~1900 paquetes con `npm ci` y la base de Trivy en cada run | Bajo | Aceptado; añadir caché si el tiempo del pipeline molesta |
+| R-15 | Los VEX dependen del uso actual de cada paquete | Medio | Revisarlos si cambian `routes/order.ts`, el uso de `sanitize-html`, la cadena JWT o el uso de `ethers` |
 
 ---
 
@@ -230,6 +249,12 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | Semgrep tras las correcciones | `--test` y escaneo completo en contenedor Linux | Reglas 8/8; 0 hallazgos sin suprimir; salida 0 | 30-nov |
 | Verificación de excepciones | `node scripts/check-semgrep-exceptions.mjs` | 27 supresiones, 23 excepciones; todas vigentes o temporales | 29-nov |
 | Verificación cruzada de Fases 0 y 2 | Recuento sobre `juice-shop.tm.json`, `requisitos-asvs.md` y capturas | 36 celdas, 18 amenazas, 6/6 STRIDE, 16 flujos, 14 excepciones iniciales; ASVS 3/15/19/3; capturas coinciden | 29-nov |
+| Lockfiles reproducibles | `npm ci --ignore-scripts` (raíz y `frontend/` con `--legacy-peer-deps`) | 1224 y 713 paquetes, sin errores | 29-nov |
+| SBOM | `syft scan dir:. ... -o cyclonedx-json` | CycloneDX 1.7, 540 componentes por SBOM | 29-nov |
+| SCA con gate | `trivy sbom --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --vex ... --exit-code 1` | 0 en backend y frontend; vulnerabilidades y licencias | 29-nov |
+| Prueba negativa SCA | Mismo comando sin EX-28 / sin el VEX de `tar` | Código 1 en ambos casos | 29-nov |
+| SAST tras la Fase 4 | Semgrep 1.136.0 con el comando del CI | 29 hallazgos, todos suprimidos; exit 0 | 29-nov |
+| Secretos tras la Fase 4 | `gitleaks dir . --config .gitleaks.toml` | Sin hallazgos (lockfiles incluidos) | 29-nov |
 
 
 > **Requisito de entorno:** Angular 22 exige Node `^22.22.3 || ^24.15.0 || >=26.0.0`. Con Node 22.14 el
@@ -248,7 +273,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 | Herramienta | Uso | Archivos afectados | Revisado por el equipo |
 |---|---|---|---|
 | Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md` | `deliveries/ENTREGA.md`, `README.md`, limpieza de base | Pendiente de revisión |
-| Asistente de IA (Claude Code) | Fase 3: captura de CodeQL en VS Code, reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `security/sast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
+| Asistente de IA (Claude Code) | Fase 4: lockfiles, SBOM, Trivy, VEX, Dependabot, Dependency-Track (configuración por API y capturas) e `informe-sca.md`. Fase 3: captura de CodeQL en VS Code, reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `security/sast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
 
 > Completar con cualquier otra herramienta usada (Copilot, ChatGPT, etc.). El equipo debe poder explicar
 > cada diagrama, requisito y amenaza sin depender del asistente.
@@ -267,8 +292,8 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
    `security/diseno/requisitos-asvs.md` (40 requisitos con estado inicial y verificación).
 6. Completar la Fase 1 con los tres documentos restantes: `arquitectura.md`, `dfd.md` (reutiliza
    `amenazas.md` §3.3) y `clasificacion-datos.md`.
-7. ~~Iniciar Fase 3 (secretos + SAST)~~ Implementada (ver `security/sast/hallazgos-sast.md`). Falta: la captura de VS Code de 17001625 y las del primer run del workflow. EX-15 a EX-25 ya aprobadas; gitleaks ejecutado.
-7b. Iniciar Fase 4 (SBOM + SCA) añadiendo jobs al mismo workflow.
+7. ~~Iniciar Fase 3 (secretos + SAST)~~ **Cerrada**: PR #1 fusionado (`0233ba4`), pipeline verde, Code scanning publicado y capturas `sast_01` a `sast_05`.
+7b. ~~Iniciar Fase 4~~ Implementada (ver `security/sbom/informe-sca.md`): lockfiles, SBOM con Syft, Trivy con umbral, 5 VEX, Dependabot. Dependency-Track listo (`sca_01`, `sca_02`). EX-26 a EX-28 aprobadas. Falta: primer run del job `sca` y activar Dependabot tras el merge (`sca_03`).
 8. Preparar el documento técnico PDF (15–25 p.) y el ensayo de defensa.
 
 ---
@@ -279,7 +304,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 |---|---:|---|---|
 | Diseño y requisitos | 3 | `security/diseno/` (Fase 1) | En curso |
 | Modelo de amenazas | 3 | `security/threat-model/` (Fase 2) | Completada |
-| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | En curso (secretos y SAST) |
+| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | En curso (secretos, SAST y SCA) |
 | Guardrails y política | 2 | `security/politica-de-bloqueo.md` (Fase 7) | Pendiente |
 | Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | Pendiente |
 | Plan de pentest y madurez | 2 | `security/pentest-plan.md` + `samm-final.md` (Fase 8) | Pendiente |
@@ -295,7 +320,7 @@ y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
 | Archivo | Contenido | Estado |
 |---|---|---|
 | `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | Listo |
-| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: `sast_01-vscode_codeql.png` y `sast_02-workflow_fail.png`; pendientes `sast_03` y `sast_04`) | En curso |
+| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: `sast_01` a `sast_05` y `sast_02-workflow_fail`) | Listo |
 | `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | Pendiente |
 | `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | Pendiente |
 
