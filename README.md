@@ -40,6 +40,7 @@ Esta copia es un **fork depurado** de Juice Shop, preparado como línea base del
 | [`.github/workflows/devsecops.yml`](.github/workflows/devsecops.yml) | Pipeline en cada PR hacia `main`: gitleaks, Semgrep y verificación de excepciones (Fase 3) |
 | [`.semgrep/rules/juice-shop.yml`](.semgrep/rules/juice-shop.yml) | Reglas propias de Semgrep ligadas al modelo de amenazas (Fase 3) |
 | [`security/sbom/informe-sca.md`](security/sbom/informe-sca.md) | SBOM CycloneDX, escaneo de dependencias con Trivy, priorización CVSS/EPSS/KEV y VEX (Fase 4) |
+| [`security/iac/informe-iac.md`](security/iac/informe-iac.md) | Imagen endurecida e IaC con escaneos antes y después (Fase 5) |
 | [`security/vex/`](security/vex/) | Declaraciones OpenVEX de las vulnerabilidades no explotables (Fase 4) |
 | [`.github/dependabot.yml`](.github/dependabot.yml) | Actualizaciones automáticas de dependencias npm y GitHub Actions (Fase 4) |
 | [`AGENTS.md`](AGENTS.md) | Convenciones del repositorio y reglas para asistentes de IA |
@@ -109,10 +110,15 @@ config/                Configuración por entorno (YAML)
 test/                  Pruebas unitarias y de integración
 cypress/               Pruebas E2E
 deliveries/            Entregables del curso (ENTREGA.md, informes PDF, evidence/)
-security/              Artefactos SSDLC (madurez SAMM, diseño, modelo de amenazas, SAST)
+security/              Artefactos SSDLC (madurez SAMM, diseño, amenazas, SAST, SCA e IaC)
   diseno/              Requisitos ASVS y, más adelante, arquitectura, DFD y datos
   madurez/             Diagnóstico SAMM inicial
   threat-model/        Modelo Threat Dragon, registro de amenazas y trazabilidad
+  sast/                Secretos y SAST: reglas, umbrales y hallazgos
+  sbom/                SBOM, priorización y Dependency-Track
+  vex/                 Declaraciones OpenVEX
+  iac/                 Informe de IaC y reportes de Trivy/Checkov
+infra/                 Dockerfile endurecido, compose y Terraform
 threat-model.json      DFD de ejemplo de Threat Dragon 1.x (legado, sin amenazas)
 ```
 

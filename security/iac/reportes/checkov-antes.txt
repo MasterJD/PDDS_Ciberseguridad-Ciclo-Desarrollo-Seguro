@@ -1,0 +1,13 @@
+dockerfile scan results:
+
+Passed checks: 260, Failed checks: 2, Skipped checks: 0
+
+Check: CKV_DOCKER_7: "Ensure the base image uses a non latest version tag"
+	FAILED for resource: Dockerfile.FROM
+	File: Dockerfile:22-22
+	Guide: [1mhttps://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-the-base-image-uses-a-non-latest-version-tag
+[0mCheck: CKV_DOCKER_2: "Ensure that HEALTHCHECK instructions have been added to container images"
+	FAILED for resource: Dockerfile.
+	File: Dockerfile:1-41
+	Guide: [1mhttps://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-that-healthcheck-instructions-have-been-added-to-container-images
+[0m

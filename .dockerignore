@@ -14,10 +14,9 @@
 .playwright-mcp/
 /bom.json
 /bom.xml
-build/reports/
+build/
 coverage/
 context/
-cypress/
 dist/
 Dockerfile
 frontend/.angular/
@@ -28,4 +27,3 @@ node_modules/
 reports/
 scripts/
 security/
-test/
