@@ -1,0 +1,16 @@
+title = "Juice Shop SSDLC"
+
+[extend]
+useDefault = true
+
+# Alcance: los fixtures de pruebas no se despliegan en la imagen (decision D-22). Mismo criterio que
+# .semgrepignore. La salida de reportes (reports/) esta ignorada por Git.
+[[allowlists]]
+description = "Alcance: fixtures de pruebas y reportes locales"
+paths = [
+  '''^test/''',
+  '''\.spec\.ts$''',
+  '''^reports/''',
+]
+
+# Las huellas de EX-13, EX-14, EX-24 y EX-25 estan en .gitleaksignore

@@ -195,7 +195,14 @@ export function getChallengeEnablementStatus (challenge: Challenge,
     isHeroku: isEnvironmentFunction
     isWindows: isEnvironmentFunction
   } = { isDocker, isHeroku, isWindows }): ChallengeEnablementStatus {
-  if (!challenge?.disabledEnv) {
+  // Sin objeto de reto no hay mecanica que habilitar. Antes, `!challenge?.disabledEnv` devolvia
+  // `enabled: true` tambien para `undefined`, de modo que el codigo vulnerable de un reto seguia
+  // activo con el catalogo vacio (eval del perfil, extraccion ZIP, sandbox B2B).
+  if (!challenge) {
+    return { enabled: false, disabledBecause: null }
+  }
+
+  if (!challenge.disabledEnv) {
     return { enabled: true, disabledBecause: null }
   }
 

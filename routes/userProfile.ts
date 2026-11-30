@@ -62,6 +62,7 @@ export function getUserProfile () {
           if (!code) {
             throw new Error('Username is null')
           }
+          // nosemgrep: jsshop-eval-user-input, code-string-concat -- EX-16
           username = eval(code) // eslint-disable-line no-eval
         } catch (err) {
           username = '\\' + username

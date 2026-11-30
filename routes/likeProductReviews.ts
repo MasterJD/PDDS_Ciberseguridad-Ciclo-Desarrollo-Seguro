@@ -21,6 +21,12 @@ export function likeProductReviews () {
       return res.status(401).json({ error: 'Unauthorized' })
     }
 
+    // El id debe ser una cadena: un objeto con operadores ($ne, $gt...) convierte la
+    // consulta en una inyeccion NoSQL sobre MarsDB. Corregido en Fase 3 (D-25).
+    if (typeof id !== 'string' || id.length === 0) {
+      return res.status(400).json({ error: 'Wrong Params' })
+    }
+
     try {
       const review = await db.reviewsCollection.findOne({ _id: id })
       if (!review) {

@@ -1,0 +1,126 @@
+name: devsecops
+
+# Pipeline de seguridad. Fase 3: secretos, SAST y verificacion de excepciones.
+# Las Fases 4 a 6 agregan sca, build, iac y dast con `needs` sobre estos jobs.
+# Umbrales de bloqueo documentados en security/sast/hallazgos-sast.md (seccion 2).
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  SEMGREP_VERSION: 1.136.0
+
+jobs:
+  secretos:
+    name: secretos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar gitleaks (version y suma de verificacion fijas)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          mkdir -p reports
+
+      # Gate 1: cualquier secreto en el arbol de trabajo bloquea (codigo de salida 1).
+      - name: Escanear arbol de trabajo
+        run: ./gitleaks dir . --config .gitleaks.toml --redact --exit-code 1 --report-format sarif --report-path reports/gitleaks-dir.sarif
+
+      # Gate 2: cualquier secreto en el historial bloquea, salvo la huella de EX-14.
+      - name: Escanear historial de Git
+        run: ./gitleaks git . --config .gitleaks.toml --redact --exit-code 1 --report-format sarif --report-path reports/gitleaks-git.sarif
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: gitleaks-sarif
+          path: reports/gitleaks-*.sarif
+          if-no-files-found: ignore
+
+  sast:
+    name: sast (semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Instalar Semgrep (version fija)
+        # semgrep 1.136 importa pkg_resources a traves de opentelemetry-instrumentation;
+        # setuptools >= 81 lo elimino y el binario falla al arrancar. Se fija por debajo.
+        run: |
+          python -m pip install --no-cache-dir "setuptools<81" "semgrep==${SEMGREP_VERSION}"
+          semgrep --version
+          mkdir -p reports
+
+      # Gate 1: las reglas propias deben pasar sus casos de prueba.
+      - name: Probar reglas propias
+        run: semgrep --test --metrics=off --config .semgrep/rules .semgrep/tests
+
+      # Gate 2: cualquier hallazgo sin `nosemgrep ... -- EX-nn` bloquea (--error => codigo de salida 1).
+      - name: Escanear con Semgrep
+        run: >-
+          semgrep scan --metrics=off --error
+          --config .semgrep/rules
+          --config p/owasp-top-ten
+          --config p/nodejs
+          --config p/typescript
+          --config p/secrets
+          --sarif --output reports/semgrep.sarif
+          .
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: semgrep-sarif
+          path: reports/semgrep.sarif
+          if-no-files-found: ignore
+
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: always() && hashFiles('reports/semgrep.sarif') != ''
+        with:
+          sarif_file: reports/semgrep.sarif
+          category: semgrep
+
+  politica-excepciones:
+    name: politica de excepciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      # Gate: toda supresion debe citar una excepcion EX-nn en estado Vigente o Temporal y no caducada.
+      - name: Verificar supresiones de Semgrep
+        run: node scripts/check-semgrep-exceptions.mjs

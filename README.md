@@ -7,7 +7,7 @@ diseño seguro, modelo de amenazas, SAST/SCA/DAST automatizados, guardrails en e
 | Campo | Valor |
 |---|---|
 | Repositorio | `https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro` |
-| Rama de trabajo | `main` |
+| Rama de trabajo | `stage` (el trabajo en curso; `main` conserva la base) |
 | Entrega final | 02-dic-2026 |
 
 ## Estado de la base
@@ -21,7 +21,7 @@ Esta copia es un **fork depurado** de Juice Shop, preparado como línea base del
   infraestructura intencionalmente insegura de los retos, RSN, parches de retos y artefactos FTP/CTF.
 - El detalle de cada eliminación, decisión y deuda conocida está en [`deliveries/ENTREGA.md`](deliveries/ENTREGA.md).
 
-> ⚠️ **Juice Shop es intencionalmente inseguro.** No lo despliegues en producción ni expongas la instancia a
+> **Aviso:** Juice Shop es intencionalmente inseguro. No lo despliegues en producción ni expongas la instancia a
 > Internet. Cualquier IaC de los retos originales fue eliminada; el `Dockerfile` de la raíz es solo para uso local.
 
 ## Documentación del proyecto
@@ -30,6 +30,15 @@ Esta copia es un **fork depurado** de Juice Shop, preparado como línea base del
 |---|---|
 | [`deliveries/ENTREGA.md`](deliveries/ENTREGA.md) | Seguimiento de hitos, fases, decisiones, deuda y verificaciones |
 | [`deliveries/`](deliveries/) | Entregables del curso (informes en PDF) |
+| [`security/madurez/samm-inicial.md`](security/madurez/samm-inicial.md) | Diagnóstico de madurez OWASP SAMM (Fase 0) |
+| [`security/diseno/requisitos-asvs.md`](security/diseno/requisitos-asvs.md) | Catálogo de 40 requisitos OWASP ASVS con estado inicial y verificación (Fase 1) |
+| [`security/threat-model/juice-shop.tm.json`](security/threat-model/juice-shop.tm.json) | Modelo Threat Dragon 2.x: DFD con 4 límites de confianza y 18 amenazas STRIDE (Fase 2) |
+| [`security/threat-model/amenazas.md`](security/threat-model/amenazas.md) | Registro de amenazas con impacto, probabilidad, prioridad y mitigación (Fase 2) |
+| [`security/threat-model/trazabilidad.md`](security/threat-model/trazabilidad.md) | Matriz amenaza → ASVS → control → evidencia (Fase 2) |
+| [`security/threat-model/excepciones.md`](security/threat-model/excepciones.md) | Borrador de la política de excepciones para las vulnerabilidades intencionales (Fase 2, ampliada en la Fase 3) |
+| [`security/sast/hallazgos-sast.md`](security/sast/hallazgos-sast.md) | Configuración de secretos y SAST, umbrales de bloqueo y análisis de 5 hallazgos (Fase 3) |
+| [`.github/workflows/devsecops.yml`](.github/workflows/devsecops.yml) | Pipeline en cada PR hacia `main`: gitleaks, Semgrep y verificación de excepciones (Fase 3) |
+| [`.semgrep/rules/juice-shop.yml`](.semgrep/rules/juice-shop.yml) | Reglas propias de Semgrep ligadas al modelo de amenazas (Fase 3) |
 | [`AGENTS.md`](AGENTS.md) | Convenciones del repositorio y reglas para asistentes de IA |
 
 ## Requisitos
@@ -96,8 +105,12 @@ frontend/              Aplicación Angular
 config/                Configuración por entorno (YAML)
 test/                  Pruebas unitarias y de integración
 cypress/               Pruebas E2E
-deliveries/            Entregables del curso (ENTREGA.md, informes PDF)
-threat-model.json      Modelo Threat Dragon base (Fase 2)
+deliveries/            Entregables del curso (ENTREGA.md, informes PDF, evidence/)
+security/              Artefactos SSDLC (madurez SAMM, diseño, modelo de amenazas, SAST)
+  diseno/              Requisitos ASVS y, más adelante, arquitectura, DFD y datos
+  madurez/             Diagnóstico SAMM inicial
+  threat-model/        Modelo Threat Dragon, registro de amenazas y trazabilidad
+threat-model.json      DFD de ejemplo de Threat Dragon 1.x (legado, sin amenazas)
 ```
 
 ## Atribución y licencia

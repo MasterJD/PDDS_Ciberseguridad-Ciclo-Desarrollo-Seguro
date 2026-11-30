@@ -193,6 +193,13 @@ void describe('utils', () => {
       })
     }
 
+    void it('a challenge that does not exist stays disabled', () => {
+      const missingChallenge = undefined as unknown as ChallengeModel
+
+      assert.deepEqual(utils.getChallengeEnablementStatus(missingChallenge, 'enabled', defaultIsEnvironmentFunctions), { enabled: false, disabledBecause: null })
+      assert.equal(utils.isChallengeEnabled(missingChallenge), false)
+    })
+
     const testCases = [
       { name: 'Docker', environmentFunction: 'isDocker' },
       { name: 'Heroku', environmentFunction: 'isHeroku' },

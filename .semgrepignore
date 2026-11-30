@@ -1,0 +1,17 @@
+# Alcance del SAST: codigo de la aplicacion. Las pruebas y las dependencias no se analizan.
+node_modules/
+build/
+dist/
+frontend/dist/
+coverage/
+reports/
+test/
+cypress/
+*.spec.ts
+# Casos de prueba de las reglas propias: contienen codigo vulnerable a proposito
+.semgrep/tests/
+# Datos y traducciones
+data/static/i18n/
+frontend/src/assets/i18n/
+frontend/src/assets/public/
+frontend/src/assets/private/
