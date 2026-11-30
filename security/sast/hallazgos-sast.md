@@ -337,29 +337,29 @@ En VS Code: *CodeQL: Choose Database from Folder* → `~/codeql-dbs/juice-shop-j
 
 ## 6. Evidencia del CI
 
-**Primera ejecución** (PR #1, run `46336854595`, commit `4f5e21d`):
+**Segunda ejecución y cierre** (PR #1, run `46343286884` en `stage` y run `46345310708` en `main`):
 
 | Job | Resultado | Detalle |
 |---|---|---|
 | `secretos (gitleaks)` | En verde | Árbol e historial sin hallazgos con la configuración final |
 | `politica de excepciones` | En verde | Las 27 supresiones citan una `EX-nn` vigente |
-| `sast (semgrep)` | **Falló** en "Probar reglas propias" | El binario no arrancaba por `setuptools` 84 (`pkg_resources` eliminado). No fue un hallazgo del código |
+| `sast (semgrep)` | En verde | Reglas 8/8, escaneo sin hallazgos sin suprimir, SARIF subido |
+| `Semgrep OSS` (upload-sarif) | En verde | Análisis publicado en Code scanning |
 
-El fallo se reprodujo en un contenedor Linux con las mismas órdenes y se corrigió fijando `setuptools<81`
-en el paso de instalación. Con la corrección, `semgrep --test` da 8/8 y el escaneo termina con código 0 y
-cero hallazgos sin suprimir. El PR queda pendiente de una segunda ejecución en verde.
+El PR #1 se fusionó el 30-nov (`0233ba4`) y el run manual sobre `main` (`workflow_dispatch`) publicó el
+análisis de la rama por defecto.
 
-Capturas necesarias en `deliveries/evidence/` después de esa ejecución:
-
-| Archivo | Qué debe mostrar | Estado |
+| Archivo | Qué muestra | Estado |
 |---|---|---|
-| `sast_03-actions_run.png` | Ejecución del workflow `devsecops` con los tres jobs en verde | Pendiente |
-| `sast_04-code_scanning.png` | Pestaña *Security → Code scanning* con el SARIF de Semgrep | Pendiente |
-| `sast_05-gate_failure.png` | Opcional: un job rojo provocado a propósito con una supresión sin excepción | Pendiente |
+| `sast_03-workflow_success.png` | Run del PR con los tres jobs en verde | Tomada |
+| `sast_04-code_scanning.png` | Code scanning en `main` con las 31 alertas | Tomada |
+| `sast_05-devsecops_sast.png` | Run `workflow_dispatch` sobre `main`, tres jobs en verde y 2 artefactos | Tomada |
 
-> El SARIF incluye los 31 resultados con `suppressions: inSource`, no solo los no suprimidos. Por eso el
-> resumen de Semgrep dice "31 blocking" aunque el código de salida sea 0: el gate cuenta solo los hallazgos
-> sin `nosemgrep`. GitHub Code Scanning los recibe marcados como suprimidos y no abre alertas.
+> **Las 31 alertas de Code scanning son las aceptadas.** El SARIF incluye los 31 resultados con
+> `suppressions: inSource`, y por eso el resumen de Semgrep dice "31 blocking" aunque el código de salida sea 0:
+> el gate cuenta solo los hallazgos sin `nosemgrep`. Pero **GitHub no aplica esa marca**: muestra los 31 como
+> alertas abiertas (verificado en `main`). No es un fallo del pipeline: la página funciona como inventario de
+> lo aceptado por EX-01 a EX-25 y el gate real es el job `sast`. Conviene explicarlo así en la defensa.
 
 ---
 
@@ -384,9 +384,8 @@ Capturas necesarias en `deliveries/evidence/` después de esa ejecución:
 - [x] gitleaks ejecutado y configuración ajustada a huellas (`.gitleaksignore`).
 - [x] Captura de la extensión de VS Code: cubierta por `sast_01`, según el criterio confirmado con el
       catedrático (una sola persona desarrolló la fase).
-- [ ] Primera ejecución del pipeline en GitHub con capturas de Actions y Code scanning: ejecutada en el
-      PR #1; `secretos` y `politica-excepciones` en verde, `sast` corregido tras el fallo de arranque de
-      Semgrep (`setuptools<81`). Pendiente la re-ejecución en verde.
+- [x] Ejecución del pipeline en GitHub con capturas de Actions y Code scanning: PR #1 fusionado (`0233ba4`);
+      `sast_03`, `sast_04` y `sast_05` en `deliveries/evidence/`.
 - [x] Aprobación del revisor de EX-15 a EX-23.
 - [x] Aprobación del revisor de EX-24, EX-25 y D-22.
 - [x] Decisiones D-24 (reto inexistente no habilita su código) y D-25 (id de reseñas como cadena) aplicadas,

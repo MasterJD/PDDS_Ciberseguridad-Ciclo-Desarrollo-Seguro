@@ -7,6 +7,10 @@ name: devsecops
 on:
   pull_request:
     branches: [main]
+  # Analiza tambien la rama por defecto: sin esto, la pagina Security -> Code scanning
+  # queda vacia hasta que se fusione el PR y se ejecute un push a main.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
