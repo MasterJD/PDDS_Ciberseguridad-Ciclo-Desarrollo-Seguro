@@ -15,6 +15,10 @@ updates:
     ignore:
       - dependency-name: express-jwt     # EX-26
       - dependency-name: jsonwebtoken    # EX-26
+      # Transitivas de la cadena JWT: una actualizacion de seguridad de jws arrastra express-jwt y
+      # jsonwebtoken aunque esten ignoradas (PR #18, cerrado). Se ignoran tambien.
+      - dependency-name: jws             # EX-26
+      - dependency-name: base64url       # EX-26
       - dependency-name: sanitize-html   # EX-27
       - dependency-name: marsdb          # EX-28
 
