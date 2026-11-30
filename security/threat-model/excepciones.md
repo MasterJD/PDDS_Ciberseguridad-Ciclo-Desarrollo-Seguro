@@ -1,7 +1,7 @@
 # Política de excepciones para vulnerabilidades intencionales (borrador)
 
 > **Fase 2 del proyecto SSDLC** · Aplicación: OWASP Juice Shop (fork propio)
-> **Estado:** borrador operativo (ampliado en la Fase 3: EX-15 a EX-25, aprobadas; Fase 4: EX-26 a EX-28, propuestas; EX-22 retirada) · se consolida en `security/politica-de-bloqueo.md` durante la Fase 7
+> **Estado:** borrador operativo (ampliado en la Fase 3: EX-15 a EX-25, aprobadas; Fase 4: EX-26 a EX-28, aprobadas; EX-22 retirada) · se consolida en `security/politica-de-bloqueo.md` durante la Fase 7
 > **Base:** [`amenazas.md`](./amenazas.md) y [`trazabilidad.md`](./trazabilidad.md)
 > **Fecha:** 29-nov-2026 · **Responsable:** _17001625_ · **Aprueba:** _17001969_
 
@@ -131,18 +131,18 @@ Estado tras la aprobación: `Vigente` EX-15 a EX-19 (clase B y D) y `Temporal` E
 **EX-22 retirada el 29-nov-2026 (Fase 4):** `.npmrc` y `frontend/.npmrc` fijan `min-release-age = 7` (npm ≥ 11.10), que
 es lo que exige la regla `npm-missing-minimum-release-age`; los comentarios `nosemgrep` se eliminaron.
 
-### 5.3 Ampliación de la Fase 4: dependencias (propuestas pendientes de aprobación)
+### 5.3 Ampliación de la Fase 4: dependencias (aprobadas)
 
 Abiertas el 29-nov-2026 por _17001969_ al ejecutar Trivy 0.76.2 sobre los SBOM. Cada una corresponde a entradas de
-`.trivyignore.yaml` con `statement: "EX-nn"` y `expired_at`. **Estado `Propuesta`: requieren la firma de
-_17001625_**; mientras tanto el job `politica-excepciones` falla. Los casos "no afectado" no son excepciones: se
+`.trivyignore.yaml` con `statement: "EX-nn"` y `expired_at`. **Aprobadas por el revisor
+_17001625_** (segunda firma, regla 1 de §3). Los casos "no afectado" no son excepciones: se
 declaran con OpenVEX en `security/vex/` (§7). Análisis completo en `security/sbom/informe-sca.md`.
 
 | ID | Amenaza | Clase | Justificación | Control compensatorio | Estado | Revisión |
 |---|---|---|---|---|---|---|
-| EX-26 | T-02 | B | `express-jwt@0.1.3` y `jsonwebtoken@0.4.0` están fijadas a propósito en `package.json` (y arrastran `jsonwebtoken@0.1.0`, `jws@0.2.6` y `base64url@0.0.6`; `moment@2.0.0` se declara como VEX `not_affected`): sostienen los retos de JWT sin firma y forjado. Actualizarlas elimina esos retos | Trivy sigue reportando cualquier CVE nueva de estos paquetes (el ignorado es por CVE y purl exactos); Dependabot ignora solo estos nombres; instancia sin datos reales | Propuesta | 29-may-2027 |
-| EX-27 | T-07 | B | `sanitize-html@1.4.2` está fijada a propósito (su `lodash@2.4.2` se declara como VEX `not_affected`): sostiene los retos de XSS en reseñas. Actualizarla los elimina | Igual que EX-26; ZAP activo en la Fase 6 detecta el XSS resultante | Propuesta | 29-may-2027 |
-| EX-28 | T-04 | B | `marsdb@0.6.11` (GHSA-5mrr-rgp6-x4gr) no tiene versión corregida y es el almacén de reseñas y pedidos; reemplazarlo implica reescribir esas rutas | La entrada a MarsDB se valida como cadena desde la Fase 3 (D-25); prueba `PATCH multiple product review rejects an object id` | Propuesta | 29-may-2027 |
+| EX-26 | T-02 | B | `express-jwt@0.1.3` y `jsonwebtoken@0.4.0` están fijadas a propósito en `package.json` (y arrastran `jsonwebtoken@0.1.0`, `jws@0.2.6` y `base64url@0.0.6`; `moment@2.0.0` se declara como VEX `not_affected`): sostienen los retos de JWT sin firma y forjado. Actualizarlas elimina esos retos | Trivy sigue reportando cualquier CVE nueva de estos paquetes (el ignorado es por CVE y purl exactos); Dependabot ignora solo estos nombres; instancia sin datos reales | Vigente | 29-may-2027 |
+| EX-27 | T-07 | B | `sanitize-html@1.4.2` está fijada a propósito (su `lodash@2.4.2` se declara como VEX `not_affected`): sostiene los retos de XSS en reseñas. Actualizarla los elimina | Igual que EX-26; ZAP activo en la Fase 6 detecta el XSS resultante | Vigente | 29-may-2027 |
+| EX-28 | T-04 | B | `marsdb@0.6.11` (GHSA-5mrr-rgp6-x4gr) no tiene versión corregida y es el almacén de reseñas y pedidos; reemplazarlo implica reescribir esas rutas | La entrada a MarsDB se valida como cadena desde la Fase 3 (D-25); prueba `PATCH multiple product review rejects an object id` | Vigente | 29-may-2027 |
 
 Ninguna excepción de clase B cubre T-09, T-13 ni T-14: esos controles se corrigen y **bloquean** el pipeline,
 porque no afectan a ningún reto. T-12 solo tiene la excepción temporal EX-23 (EX-22 se retiró en la Fase 4).

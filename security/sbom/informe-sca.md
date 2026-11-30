@@ -238,7 +238,7 @@ los datos).
 | R-02 (lockfile no versionado) | **Cerrada**: lockfiles versionados y `npm ci` reproducible |
 | EX-22 (`.npmrc` sin `min-release-age`) | **Retirada**: `min-release-age = 7`; Semgrep ya no la reporta (29 hallazgos, antes 31) |
 | EX-23 (MD5 de `scripts/package.mjs`) | Sigue temporal hasta el 15-dic-2026 |
-| EX-26 a EX-28 | Propuestas; requieren la firma de 17001625 |
+| EX-26 a EX-28 | **Aprobadas** por 17001625 |
 | Dependency-Track | **Hecho**: SBOM subidos, OSV activado, política G4-2 y capturas `sca_01` y `sca_02` |
 | Captura `sca_03` (Dependabot) | Pendiente: requiere el merge a `main` |
 | MEDIUM y LOW (`file-type`, `hbs`, `uuid`, `notevil`, `messageformat`, `@tootallnate/once`, `elliptic`) | Reportadas, sin gate; Dependabot las propondrá |
@@ -255,7 +255,7 @@ los datos).
 - [x] VEX documentados (6 archivos: 17 avisos altos o críticos de Trivy y 2 más detectados por Dependency-Track).
 - [x] Dependabot configurado.
 - [x] EX-22 retirada y R-02 cerrada.
-- [ ] EX-26 a EX-28 aprobadas por el revisor.
+- [x] EX-26 a EX-28 aprobadas por el revisor.
 - [x] Dependency-Track en marcha, SBOM subido y política configurada (`sca_01`, `sca_02`).
 - [ ] Dependabot activado en el repositorio tras el merge.
 - [ ] Captura `sca_03` (Dependabot) y del primer run del job `sca`.
