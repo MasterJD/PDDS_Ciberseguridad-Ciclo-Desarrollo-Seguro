@@ -201,11 +201,13 @@ fusionar el 29-nov-2026, con un comentario que remite a EX-26.
 | PR | Cambio | Qué corrige | Recomendación |
 |---|---|---|---|
 | #18 | `jws`, `express-jwt`, `jsonwebtoken` | Avisos de EX-26 | **Cerrado** sin fusionar: rompía los retos de JWT |
-| #14 | `@cyclonedx/cyclonedx-npm` 4.2.1 → 6.0.0 | 2 altas de desarrollo | Fusionar tras comprobar `npm run sbom`: solo se usa al construir la imagen |
+| #14 | `@cyclonedx/cyclonedx-npm` 4.2.1 → 6.0.0 | 2 altas de desarrollo | **Cerrado** (30-nov): sustituido por #23 (7.0.1), opcional |
 | #16 | `crypto-js` y `pdfkit` | Avisos cubiertos por VEX | Candidato a remediación (Fase 7): probar la generación del PDF de pedidos |
 | #17 | `tar` y `sqlite3` | Avisos cubiertos por VEX | Candidato a remediación (Fase 7): probar arranque y pruebas de API (módulo nativo) |
 | #15 | `@tootallnate/once` y `sqlite3` | 1 baja | Junto con #17 |
-| #13 | `file-type` 16.5.4 → 21.3.2 | 1 media | Revisar con cuidado: a partir de la 17 el paquete es solo ESM y puede romper los `require` |
+| #13 → #22 | `file-type` 16.5.4 → 22.3.0 | 1 media | #13 **cerrado** por duplicado. No fusionar #22: a partir de la 17 el paquete es solo ESM y puede romper los `require` |
+| #20 | `lodash` + `sanitize-html` 1.4.2 → 1.27.5 | `lodash@2.4.2` (cubierto por VEX) | **Cerrado** (30-nov): sube `sanitize-html` (EX-27) y el gate `sca` lo bloqueó con 3 altas (`sanitize-html` 1.27.5 y `postcss` 7). `lodash` añadido al `ignore` |
+| #21 | `moment` + `express-jwt` 0.1.3 → 0.1.4 | `moment@2.0.0` (cubierto por VEX) | **Cerrado** (30-nov): sube `express-jwt` (EX-26), como el #18; el gate lo bloqueó (1 crítica, 3 altas). `moment` añadido al `ignore` |
 
 Los PR de versión (#3 a #12) son saltos mayores (`vitest` 5, `@fortawesome` 7, `js-yaml` 5, `config` 5…) y quedan
 para después de la entrega: requieren pruebas funcionales completas. Los que se fusionen con evidencia de

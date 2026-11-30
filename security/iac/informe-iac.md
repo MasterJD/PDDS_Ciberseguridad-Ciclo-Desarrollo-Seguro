@@ -142,6 +142,13 @@ En el compose, la verificación manual cubre: `read_only`, `cap_drop: ALL`, `no-
 `pids_limit`, `mem_limit`, `cpus`, puerto publicado solo en `127.0.0.1`, `tmpfs` con `noexec` y logging
 acotado.
 
+> **Corrección posterior (Fase 6, 30-nov).** Con `read_only: true` el contenedor moría al arrancar
+> (`EROFS` al copiar avatares en `frontend/dist/frontend`): el arranque con el compose no se había
+> comprobado. El arranque también reescribe `index.html` y restaura `i18n/`. Se
+> añadieron los volúmenes `juice-frontend` y `juice-i18n`, que Docker rellena desde la imagen; el sistema de
+> archivos raíz sigue en solo lectura. Se detectó al levantar el compose para la Fase 6; el job `dast` lo arranca
+> en cada PR, así que una regresión así ya no pasaría inadvertida.
+
 ---
 
 ## 7. Omisiones justificadas

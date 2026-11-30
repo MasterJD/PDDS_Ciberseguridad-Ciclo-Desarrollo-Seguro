@@ -80,7 +80,22 @@ for (const line of readFileSync('.trivyignore.yaml', 'utf8').split('\n')) {
 }
 closeBlock()
 
-console.log(`Supresiones encontradas: ${found} · ignorados de Trivy: ${trivyEntries} · excepciones registradas: ${registry.size}`)
+// Fase 6: cada regla de ZAP en IGNORE cita una EX-nn valida; WARN y FAIL necesitan un comentario (decision G6-2)
+let zapIgnored = 0
+readFileSync('.zap/rules.tsv', 'utf8').split(/\r?\n/).forEach((line, i) => {
+  if (!line.trim() || line.startsWith('#')) return
+  const [id, action, comment = ''] = line.split('\t').map((c) => c.trim())
+  const where = `.zap/rules.tsv:${i + 1} (${id})`
+  if (!['IGNORE', 'WARN', 'FAIL'].includes(action)) return errors.push(`${where}: accion "${action}" no valida`)
+  if (!comment) return errors.push(`${where}: sin comentario con la decision`)
+  if (action !== 'IGNORE') return
+  zapIgnored++
+  const ex = /EX-\d+/.exec(comment)
+  if (!ex) errors.push(`${where}: IGNORE sin referencia EX-nn`)
+  else checkException(where, ex[0])
+})
+
+console.log(`Supresiones encontradas: ${found} · ignorados de Trivy: ${trivyEntries} · reglas ZAP ignoradas: ${zapIgnored} · excepciones registradas: ${registry.size}`)
 if (errors.length > 0) {
   console.error(errors.map((e) => `  - ${e}`).join('\n'))
   process.exit(1)

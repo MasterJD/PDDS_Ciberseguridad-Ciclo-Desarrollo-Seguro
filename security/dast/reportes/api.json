@@ -1,0 +1,2953 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Mon, 30 Nov 2026 19:08:14",
+	"created": "2026-11-30T19:08:14.356810584Z",
+	"insights":[
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.error",
+			"description": "ZAP errors logged - see the zap.log file for details",
+			"statistic": "7"
+		},
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.warn",
+			"description": "ZAP warnings logged - see the zap.log file for details",
+			"statistic": "33"
+		},
+		{
+			"level": "Low",
+			"reason": "Exceeded Low",
+			"site": "",
+			"key": "insight.network.failure",
+			"description": "Percentage of network failures",
+			"statistic": "8"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "95"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.code.5xx",
+			"description": "Percentage of responses with status code 5xx",
+			"statistic": "4"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.ctype.application/javascript",
+			"description": "Percentage of endpoints with content type application/javascript",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "8"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.ctype.image/avif",
+			"description": "Percentage of endpoints with content type image/avif",
+			"statistic": "6"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.ctype.image/jpeg",
+			"description": "Percentage of endpoints with content type image/jpeg",
+			"statistic": "8"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.ctype.image/png",
+			"description": "Percentage of endpoints with content type image/png",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "72"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "92"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "7"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://juice-shop:3000",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "266"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://juice-shop:3000",
+			"@host": "juice-shop",
+			"@port": "3000",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "10098",
+					"alertRef": "10098",
+					"alert": "Cross-Domain Misconfiguration",
+					"name": "Cross-Domain Misconfiguration",
+					"riskcode": "2",
+					"confidence": "2",
+					"riskdesc": "Medium (Medium)",
+					"desc": "<p>Web browser data loading may be possible, due to a Cross Origin Resource Sharing (CORS) misconfiguration on the web server.</p>",
+					"instances":[ 
+						{
+							"id": "154",
+							"uri": "http://juice-shop:3000/b2b/v2/orders",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/orders ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "Access-Control-Allow-Origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Ensure that sensitive data is not available in an unauthenticated manner (using IP address white-listing, for instance).</p><p>Configure the \"Access-Control-Allow-Origin\" HTTP header to a more restrictive set of domains, or remove all CORS headers entirely, to allow the web browser to enforce the Same Origin Policy (SOP) in a more restrictive manner.</p>",
+					"otherinfo": "<p>The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing.</p>",
+					"reference": "<p>https://vulncat.fortify.com/en/detail?category=HTML5&subcategory=Overly%20Permissive%20CORS%20Policy</p>",
+					"cweid": "264",
+					"wascid": "14",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-2",
+					"alert": "A Server Error response code was returned by the server",
+					"name": "A Server Error response code was returned by the server",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A response code of 500 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "440",
+							"uri": "http://juice-shop:3000/b2b/v2/orders?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/orders (class.module.classLoader.DefaultAssertio...)({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "659",
+							"uri": "http://juice-shop:3000/docs/",
+							"nodeName": "http:\/\/juice-shop:3000\/docs\/ ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "657",
+							"uri": "http://juice-shop:3000/openapi.json",
+							"nodeName": "http:\/\/juice-shop:3000\/openapi.json ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "663",
+							"uri": "http://juice-shop:3000/openapi.yaml",
+							"nodeName": "http:\/\/juice-shop:3000\/openapi.yaml ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "660",
+							"uri": "http://juice-shop:3000/swagger",
+							"nodeName": "http:\/\/juice-shop:3000\/swagger ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "653",
+							"uri": "http://juice-shop:3000/swagger-ui/",
+							"nodeName": "http:\/\/juice-shop:3000\/swagger-ui\/ ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "662",
+							"uri": "http://juice-shop:3000/swagger-ui/index.html",
+							"nodeName": "http:\/\/juice-shop:3000\/swagger-ui\/index.html ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "656",
+							"uri": "http://juice-shop:3000/swagger.json",
+							"nodeName": "http:\/\/juice-shop:3000\/swagger.json ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "664",
+							"uri": "http://juice-shop:3000/swagger.yaml",
+							"nodeName": "http:\/\/juice-shop:3000\/swagger.yaml ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "665",
+							"uri": "http://juice-shop:3000/swagger/ui/index.html",
+							"nodeName": "http:\/\/juice-shop:3000\/swagger\/ui\/index.html ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "661",
+							"uri": "http://juice-shop:3000/v2/api-docs",
+							"nodeName": "http:\/\/juice-shop:3000\/v2\/api-docs ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "655",
+							"uri": "http://juice-shop:3000/v3/api-docs",
+							"nodeName": "http:\/\/juice-shop:3000\/v3\/api-docs ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "449",
+							"uri": "http://juice-shop:3000/b2b/v2/orders",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/orders ()(------cb06cba8-d42f-43b6-ba64-8f1a6606acc5\r\nContent-Disposition: form-data; name=\"1\"\r\n\r\n{}\r\n------cb06cba8-d42f-43b6-ba64-8f1a6606acc5\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$1:a:a\"]\r\n------cb06cba8-d42f-43b6-ba64-8f1a6606acc5--\r\n)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "http://juice-shop:3000/b2b/v2/orders",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/orders ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "488",
+							"uri": "http://juice-shop:3000/b2b/v2/orders/",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/orders\/ ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "470",
+							"uri": "http://juice-shop:3000/computeMetadata/v1/",
+							"nodeName": "http:\/\/juice-shop:3000\/computeMetadata\/v1\/ ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "466",
+							"uri": "http://juice-shop:3000/latest/meta-data/",
+							"nodeName": "http:\/\/juice-shop:3000\/latest\/meta-data\/ ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "478",
+							"uri": "http://juice-shop:3000/metadata/instance",
+							"nodeName": "http:\/\/juice-shop:3000\/metadata\/instance ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "479",
+							"uri": "http://juice-shop:3000/metadata/v1",
+							"nodeName": "http:\/\/juice-shop:3000\/metadata\/v1 ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "472",
+							"uri": "http://juice-shop:3000/opc/v1/instance/",
+							"nodeName": "http:\/\/juice-shop:3000\/opc\/v1\/instance\/ ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "474",
+							"uri": "http://juice-shop:3000/opc/v2/instance/",
+							"nodeName": "http:\/\/juice-shop:3000\/opc\/v2\/instance\/ ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "480",
+							"uri": "http://juice-shop:3000/openstack/latest/meta_data.json",
+							"nodeName": "http:\/\/juice-shop:3000\/openstack\/latest\/meta_data.json ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						}
+					],
+					"count": "22",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "803"
+				},
+				{
+					"pluginid": "90022",
+					"alertRef": "90022",
+					"alert": "Application Error Disclosure",
+					"name": "Application Error Disclosure",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>This page contains an error/warning message that may disclose sensitive information like the location of the file that produced the unhandled exception. This information can be used to launch further attacks against the web application. The alert could be a false positive if the error message is found inside a documentation page.</p>",
+					"instances":[ 
+						{
+							"id": "153",
+							"uri": "http://juice-shop:3000/b2b/v2/orders",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/orders ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "HTTP/1.1 500 Internal Server Error",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Review the source code of this page. Implement custom error pages. Consider implementing a mechanism to provide a unique error reference/identifier to the client (browser) while logging the details on the server side and not exposing them to the user.</p>",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "550",
+					"wascid": "13",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "100001",
+					"alertRef": "100001",
+					"alert": "Unexpected Content-Type was returned",
+					"name": "Unexpected Content-Type was returned",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A Content-Type of text/html was returned by the server.</p><p>This is not one of the types expected to be returned by an API.</p><p>Raised by the 'Alert on Unexpected Content Types' script</p>",
+					"instances":[ 
+						{
+							"id": "7",
+							"uri": "http://juice-shop:3000",
+							"nodeName": "http:\/\/juice-shop:3000",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "155",
+							"uri": "http://juice-shop:3000/",
+							"nodeName": "http:\/\/juice-shop:3000\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "223",
+							"uri": "http://juice-shop:3000/?name=abc",
+							"nodeName": "http:\/\/juice-shop:3000\/ (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "551",
+							"uri": "http://juice-shop:3000/.DS_Store",
+							"nodeName": "http:\/\/juice-shop:3000\/.DS_Store",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "580",
+							"uri": "http://juice-shop:3000/._darcs",
+							"nodeName": "http:\/\/juice-shop:3000\/._darcs",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "579",
+							"uri": "http://juice-shop:3000/.bzr",
+							"nodeName": "http:\/\/juice-shop:3000\/.bzr",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "521",
+							"uri": "http://juice-shop:3000/.env",
+							"nodeName": "http:\/\/juice-shop:3000\/.env",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "536",
+							"uri": "http://juice-shop:3000/.git/config",
+							"nodeName": "http:\/\/juice-shop:3000\/.git\/config",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "578",
+							"uri": "http://juice-shop:3000/.hg",
+							"nodeName": "http:\/\/juice-shop:3000\/.hg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "515",
+							"uri": "http://juice-shop:3000/.htaccess",
+							"nodeName": "http:\/\/juice-shop:3000\/.htaccess",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "533",
+							"uri": "http://juice-shop:3000/.idea/WebServers.xml",
+							"nodeName": "http:\/\/juice-shop:3000\/.idea\/WebServers.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "552",
+							"uri": "http://juice-shop:3000/.php_cs.cache",
+							"nodeName": "http:\/\/juice-shop:3000\/.php_cs.cache",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "563",
+							"uri": "http://juice-shop:3000/.ssh/id_dsa",
+							"nodeName": "http:\/\/juice-shop:3000\/.ssh\/id_dsa",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "562",
+							"uri": "http://juice-shop:3000/.ssh/id_rsa",
+							"nodeName": "http:\/\/juice-shop:3000\/.ssh\/id_rsa",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "537",
+							"uri": "http://juice-shop:3000/.svn/entries",
+							"nodeName": "http:\/\/juice-shop:3000\/.svn\/entries",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "538",
+							"uri": "http://juice-shop:3000/.svn/wc.db",
+							"nodeName": "http:\/\/juice-shop:3000\/.svn\/wc.db",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "528",
+							"uri": "http://juice-shop:3000/.zap3876290564211995197",
+							"nodeName": "http:\/\/juice-shop:3000\/.zap3876290564211995197",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "http://juice-shop:3000/2333259617205743420",
+							"nodeName": "http:\/\/juice-shop:3000\/2333259617205743420",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "http://juice-shop:3000/5542678741880435251",
+							"nodeName": "http:\/\/juice-shop:3000\/5542678741880435251",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "581",
+							"uri": "http://juice-shop:3000/BitKeeper",
+							"nodeName": "http:\/\/juice-shop:3000\/BitKeeper",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "566",
+							"uri": "http://juice-shop:3000/CHANGELOG.txt",
+							"nodeName": "http:\/\/juice-shop:3000\/CHANGELOG.txt",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "539",
+							"uri": "http://juice-shop:3000/CVS/root",
+							"nodeName": "http:\/\/juice-shop:3000\/CVS\/root",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "553",
+							"uri": "http://juice-shop:3000/DEADJOE",
+							"nodeName": "http:\/\/juice-shop:3000\/DEADJOE",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "548",
+							"uri": "http://juice-shop:3000/FileZilla.xml",
+							"nodeName": "http:\/\/juice-shop:3000\/FileZilla.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "16",
+							"uri": "http://juice-shop:3000/WEB-INF/applicationContext.xml",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/applicationContext.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "82",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/1/2549019608.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/1\/2549019608.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "93",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/10/9655937847.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/10\/9655937847.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "31",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/14/2745098039.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/14\/2745098039.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "90",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/15/63300037.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/15\/63300037.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "69",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/17/8799396682.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/17\/8799396682.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "70",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/18/4567119155.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/18\/4567119155.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "71",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/19/6102564103.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/19\/6102564103.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "78",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/2/6184012066.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/2\/6184012066.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "79",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/2/7028657617.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/2\/7028657617.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "80",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/2/8717948718.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/2\/8717948718.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "41",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/21/6164514586.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/21\/6164514586.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "72",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/21/6953242836.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/21\/6953242836.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "73",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/22/395173454.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/22\/395173454.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "74",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/23/7948717949.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/23\/7948717949.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "39",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/25/518890483.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/25\/518890483.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "85",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/32/5538290788.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/32\/5538290788.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "84",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/36/9160192379.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/36\/9160192379.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "35",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/37/2262075562.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/37\/2262075562.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "27",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/38/2745098039.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/38\/2745098039.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "81",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/4/6153846154.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/4\/6153846154.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "88",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/40/1387347392.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/40\/1387347392.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "37",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/41/1286465806.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/41\/1286465806.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "87",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/44/0103588605.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/44\/0103588605.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "34",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/44/1635377555.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/44\/1635377555.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "42",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/44/3137254902.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/44\/3137254902.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "29",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/46/2745098039.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/46\/2745098039.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "50",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/47/0588235294.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/47\/0588235294.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "32",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/48/9294952023.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/48\/9294952023.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "94",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/5/0258971513.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/5\/0258971513.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "40",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/52/3137254902.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/52\/3137254902.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "49",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/52/731092437.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/52\/731092437.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "48",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/55/0588235294.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/55\/0588235294.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "47",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/59/8739495798.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/59\/8739495798.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "33",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/6/2745098039.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/6\/2745098039.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "75",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/6/433785822.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/6\/433785822.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "76",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/6/6413273002.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/6\/6413273002.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "61",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/61/7755991285.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/61\/7755991285.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "60",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/63/0936819172.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/63\/0936819172.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "28",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/63/2273675428.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/63\/2273675428.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "67",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/65/4509803922.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/65\/4509803922.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "66",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/65/6078431373.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/65\/6078431373.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "68",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/66/0784313725.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/66\/0784313725.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "62",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/67/0479302832.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/67\/0479302832.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "30",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/67/9933249896.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/67\/9933249896.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "77",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/7/0564102564.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/7\/0564102564.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "36",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/76/3137254902.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/76\/3137254902.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "64",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/77/0392156863.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/77\/0392156863.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "63",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/77/3137254902.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/77\/3137254902.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "58",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/77/8867102397.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/77\/8867102397.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "65",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/78/137254902.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/78\/137254902.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "57",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/78/6492374728.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/78\/6492374728.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "44",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/79/0588235294.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/79\/0588235294.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "59",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/80/9368191721.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/80\/9368191721.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "43",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/81/3025210084.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/81\/3025210084.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "38",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/84/3137254902.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/84\/3137254902.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "46",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/87/0588235294.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/87\/0588235294.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "45",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/88/4453781513.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/88\/4453781513.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "91",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/9/7991120977.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/9\/7991120977.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "92",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/91/8368479467.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/91\/8368479467.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "89",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/95/0636330004.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/95\/0636330004.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "52",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/95/0718954248.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/95\/0718954248.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "51",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/95/2418300654.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/95\/2418300654.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "53",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/95/7516339869.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/95\/7516339869.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "83",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/96/3089160192.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/96\/3089160192.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "86",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/96/7240103589.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/96\/7240103589.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "55",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/99/3681917211.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/99\/3681917211.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "54",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/99/3899782135.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/99\/3899782135.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "56",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/99/4553376906.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/99\/4553376906.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "100",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/document/querySelectorAll.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/document\/querySelectorAll.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "23",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/favicon_js/ico.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/favicon_js\/ico.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/fonts/googleapis/com.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/fonts\/googleapis\/com.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "19",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/fonts/gstatic/com.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/fonts\/gstatic\/com.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "96",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/kqx1xuJ_/js.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/kqx1xuJ_\/js.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "102",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/l/getAttribute.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/l\/getAttribute.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "101",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/l/media.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/l\/media.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "103",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/l/removeAttribute.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/l\/removeAttribute.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "99",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/main/js.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/main\/js.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "97",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/polyfills/js.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/polyfills\/js.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/pxiKyp0ihIEF2isQFJXGdg/woff2.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/pxiKyp0ihIEF2isQFJXGdg\/woff2.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/pxiKyp0ihIEF2isRFJXGdg/woff2.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/pxiKyp0ihIEF2isRFJXGdg\/woff2.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/pxiKyp0ihIEF2isfFJU/woff2.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/pxiKyp0ihIEF2isfFJU\/woff2.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "98",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/scripts/js.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/scripts\/js.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "95",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/styles/css.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/styles\/css.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "24",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/window/addEventListener.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/window\/addEventListener.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/window/cookieconsent/initialise.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/window\/cookieconsent\/initialise.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "26",
+							"uri": "http://juice-shop:3000/WEB-INF/classes/www/youtube/com.class",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/classes\/www\/youtube\/com.class",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "http://juice-shop:3000/WEB-INF/web.xml",
+							"nodeName": "http:\/\/juice-shop:3000\/WEB-INF\/web.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "545",
+							"uri": "http://juice-shop:3000/WS_FTP.INI",
+							"nodeName": "http:\/\/juice-shop:3000\/WS_FTP.INI",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "543",
+							"uri": "http://juice-shop:3000/WS_FTP.ini",
+							"nodeName": "http:\/\/juice-shop:3000\/WS_FTP.ini",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "550",
+							"uri": "http://juice-shop:3000/WinSCP.ini",
+							"nodeName": "http:\/\/juice-shop:3000\/WinSCP.ini",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "577",
+							"uri": "http://juice-shop:3000/_framework/blazor.boot.json",
+							"nodeName": "http:\/\/juice-shop:3000\/_framework\/blazor.boot.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "576",
+							"uri": "http://juice-shop:3000/_wpeprivate/config.json",
+							"nodeName": "http:\/\/juice-shop:3000\/_wpeprivate\/config.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "564",
+							"uri": "http://juice-shop:3000/adminer.php",
+							"nodeName": "http:\/\/juice-shop:3000\/adminer.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "658",
+							"uri": "http://juice-shop:3000/api-docs",
+							"nodeName": "http:\/\/juice-shop:3000\/api-docs ()({\"cid\":\"JS0815DE\",\"orderLines\":[{\"productId\":8,\"quantity\":3,\"customerReference\":\"PO0000001\"}],\"orderLinesData\":\"[{\"productId\": 12,\"quantity\": 10000,\"customerReference\": [\"PO0000001.2\", \"SM20180105|042\"],\"couponCode\": \"pes[Bh.u*t\"},{\"productId\": 13,\"quantity\": 2000,\"customerReference\": \"PO0000003.4\"}]\"})",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "555",
+							"uri": "http://juice-shop:3000/app/etc/local.xml",
+							"nodeName": "http:\/\/juice-shop:3000\/app\/etc\/local.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "180",
+							"uri": "http://juice-shop:3000/assets/public/favicon_js.ico",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/favicon_js.ico",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/x-icon",
+							"otherinfo": ""
+						},
+						{
+							"id": "161",
+							"uri": "http://juice-shop:3000/assets/public/images/JuiceShop_Logo.png",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/JuiceShop_Logo.png",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/png",
+							"otherinfo": ""
+						},
+						{
+							"id": "164",
+							"uri": "http://juice-shop:3000/assets/public/images/products/apple_juice-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/apple_juice-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "217",
+							"uri": "http://juice-shop:3000/assets/public/images/products/apple_juice.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/apple_juice.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "169",
+							"uri": "http://juice-shop:3000/assets/public/images/products/apple_pressings-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/apple_pressings-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "219",
+							"uri": "http://juice-shop:3000/assets/public/images/products/apple_pressings.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/apple_pressings.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "167",
+							"uri": "http://juice-shop:3000/assets/public/images/products/artwork2-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/artwork2-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "221",
+							"uri": "http://juice-shop:3000/assets/public/images/products/artwork2.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/artwork2.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "170",
+							"uri": "http://juice-shop:3000/assets/public/images/products/banana_juice-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/banana_juice-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "216",
+							"uri": "http://juice-shop:3000/assets/public/images/products/banana_juice.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/banana_juice.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "166",
+							"uri": "http://juice-shop:3000/assets/public/images/products/basil_smoothie-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/basil_smoothie-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "218",
+							"uri": "http://juice-shop:3000/assets/public/images/products/basil_smoothie.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/basil_smoothie.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "168",
+							"uri": "http://juice-shop:3000/assets/public/images/products/berry_juice-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/berry_juice-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "220",
+							"uri": "http://juice-shop:3000/assets/public/images/products/berry_juice.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/berry_juice.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "165",
+							"uri": "http://juice-shop:3000/assets/public/images/products/braga-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/braga-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "209",
+							"uri": "http://juice-shop:3000/assets/public/images/products/braga.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/braga.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "176",
+							"uri": "http://juice-shop:3000/assets/public/images/products/carrot_juice-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/carrot_juice-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "211",
+							"uri": "http://juice-shop:3000/assets/public/images/products/carrot_juice.jpeg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/carrot_juice.jpeg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "173",
+							"uri": "http://juice-shop:3000/assets/public/images/products/dragonfruit_juice-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/dragonfruit_juice-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "214",
+							"uri": "http://juice-shop:3000/assets/public/images/products/dragonfruit_juice.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/dragonfruit_juice.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "175",
+							"uri": "http://juice-shop:3000/assets/public/images/products/eggfruit_juice-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/eggfruit_juice-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "215",
+							"uri": "http://juice-shop:3000/assets/public/images/products/eggfruit_juice.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/eggfruit_juice.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "178",
+							"uri": "http://juice-shop:3000/assets/public/images/products/elderflower_cordial-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/elderflower_cordial-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "210",
+							"uri": "http://juice-shop:3000/assets/public/images/products/elderflower_cordial.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/elderflower_cordial.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "179",
+							"uri": "http://juice-shop:3000/assets/public/images/products/fruit_press-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/fruit_press-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "207",
+							"uri": "http://juice-shop:3000/assets/public/images/products/fruit_press.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/fruit_press.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "177",
+							"uri": "http://juice-shop:3000/assets/public/images/products/grape_juice-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/grape_juice-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "212",
+							"uri": "http://juice-shop:3000/assets/public/images/products/grape_juice.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/grape_juice.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "172",
+							"uri": "http://juice-shop:3000/assets/public/images/products/green_smoothie-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/green_smoothie-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "213",
+							"uri": "http://juice-shop:3000/assets/public/images/products/green_smoothie.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/green_smoothie.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "171",
+							"uri": "http://juice-shop:3000/assets/public/images/products/lemon_juice-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/lemon_juice-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "206",
+							"uri": "http://juice-shop:3000/assets/public/images/products/lemon_juice.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/lemon_juice.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "222",
+							"uri": "http://juice-shop:3000/assets/public/images/products/no-results.png",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/no-results.png",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/png",
+							"otherinfo": ""
+						},
+						{
+							"id": "174",
+							"uri": "http://juice-shop:3000/assets/public/images/products/permafrost-1x.avif",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/permafrost-1x.avif",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/avif",
+							"otherinfo": ""
+						},
+						{
+							"id": "208",
+							"uri": "http://juice-shop:3000/assets/public/images/products/permafrost.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/products\/permafrost.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "253",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/BeeHaven.png",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/BeeHaven.png",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/png",
+							"otherinfo": ""
+						},
+						{
+							"id": "256",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/IMG_4253.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/IMG_4253.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "250",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/building-something-literally-bottom-up-1721152342603.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/building-something-literally-bottom-up-1721152342603.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "251",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/everything-up-and-running!-1721152385146.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/everything-up-and-running!-1721152385146.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "257",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/favorite-hiking-place.png",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/favorite-hiking-place.png",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/png",
+							"otherinfo": ""
+						},
+						{
+							"id": "248",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/magn(et)ificent!-1571814229653.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/magn(et)ificent!-1571814229653.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "254",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/my-rare-collectors-item!-%5B%CC%B2%CC%85$%CC%B2%CC%85(%CC%B2%CC%85-%CD%A1%C2%B0-%CD%9C%CA%96-%CD%A1%C2%B0%CC%B2%CC%85)%CC%B2%CC%85$%CC%B2%CC%85%5D-1572603645543.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/my-rare-collectors-item!-[\u0332\u0305$\u0332\u0305(\u0332\u0305-\u0361\u00B0-\u035C\u0296-\u0361\u00B0\u0332\u0305)\u0332\u0305$\u0332\u0305]-1572603645543.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "249",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/putting-in-the-hardware-1721152366854.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/putting-in-the-hardware-1721152366854.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "252",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/sorted-the-pieces,-starting-assembly-process-1721152307290.jpg",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/sorted-the-pieces,-starting-assembly-process-1721152307290.jpg",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "image/jpeg",
+							"otherinfo": ""
+						},
+						{
+							"id": "255",
+							"uri": "http://juice-shop:3000/assets/public/images/uploads/%E1%93%9A%E1%98%8F%E1%97%A2-",
+							"nodeName": "http:\/\/juice-shop:3000\/assets\/public\/images\/uploads\/\u14DA\u160F\u15E2-",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "http://juice-shop:3000/b2b",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "443",
+							"uri": "http://juice-shop:3000/b2b?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b (class.module.classLoader.DefaultAssertio...)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "382",
+							"uri": "http://juice-shop:3000/b2b?name=abc",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "492",
+							"uri": "http://juice-shop:3000/b2b/",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "524",
+							"uri": "http://juice-shop:3000/b2b/.env",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/.env",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "518",
+							"uri": "http://juice-shop:3000/b2b/.htaccess",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/.htaccess",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "http://juice-shop:3000/b2b/1032732419121588325",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/1032732419121588325",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "http://juice-shop:3000/b2b/8665664809606985170",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/8665664809606985170",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "276",
+							"uri": "http://juice-shop:3000/b2b/assets/public/favicon_js.ico",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/assets\/public\/favicon_js.ico",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "273",
+							"uri": "http://juice-shop:3000/b2b/main.js",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/main.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "271",
+							"uri": "http://juice-shop:3000/b2b/polyfills.js",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/polyfills.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "274",
+							"uri": "http://juice-shop:3000/b2b/rolldown-runtime-kqx1xuJ_.js",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/rolldown-runtime-kqx1xuJ_.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "264",
+							"uri": "http://juice-shop:3000/b2b/scripts.js",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/scripts.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "306",
+							"uri": "http://juice-shop:3000/b2b/socket.io/?EIO=4&transport=polling&t=n4kumybx",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/socket.io\/ (EIO,t,transport)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "270",
+							"uri": "http://juice-shop:3000/b2b/styles.css",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/styles.css",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "512",
+							"uri": "http://juice-shop:3000/b2b/trace.axd",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/trace.axd",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "http://juice-shop:3000/b2b/v2",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "445",
+							"uri": "http://juice-shop:3000/b2b/v2?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2 (class.module.classLoader.DefaultAssertio...)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "279",
+							"uri": "http://juice-shop:3000/b2b/v2?name=abc",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2 (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "493",
+							"uri": "http://juice-shop:3000/b2b/v2/",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "520",
+							"uri": "http://juice-shop:3000/b2b/v2/.env",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/.env",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "514",
+							"uri": "http://juice-shop:3000/b2b/v2/.htaccess",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/.htaccess",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "http://juice-shop:3000/b2b/v2/1820061809634806592",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/1820061809634806592",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "http://juice-shop:3000/b2b/v2/6750843953353906072",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/6750843953353906072",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "526",
+							"uri": "http://juice-shop:3000/b2b/v2/actuator/health",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/actuator\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "277",
+							"uri": "http://juice-shop:3000/b2b/v2/assets/public/favicon_js.ico",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/assets\/public\/favicon_js.ico",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "267",
+							"uri": "http://juice-shop:3000/b2b/v2/main.js",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/main.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "260",
+							"uri": "http://juice-shop:3000/b2b/v2/orders",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/orders",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "278",
+							"uri": "http://juice-shop:3000/b2b/v2/orders?name=abc",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/orders (name)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "263",
+							"uri": "http://juice-shop:3000/b2b/v2/polyfills.js",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/polyfills.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "265",
+							"uri": "http://juice-shop:3000/b2b/v2/rolldown-runtime-kqx1xuJ_.js",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/rolldown-runtime-kqx1xuJ_.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "269",
+							"uri": "http://juice-shop:3000/b2b/v2/scripts.js",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/scripts.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "275",
+							"uri": "http://juice-shop:3000/b2b/v2/styles.css",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/styles.css",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "508",
+							"uri": "http://juice-shop:3000/b2b/v2/trace.axd",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2\/trace.axd",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "568",
+							"uri": "http://juice-shop:3000/composer.json",
+							"nodeName": "http:\/\/juice-shop:3000\/composer.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "569",
+							"uri": "http://juice-shop:3000/composer.lock",
+							"nodeName": "http:\/\/juice-shop:3000\/composer.lock",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "535",
+							"uri": "http://juice-shop:3000/config/database.yml",
+							"nodeName": "http:\/\/juice-shop:3000\/config\/database.yml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "534",
+							"uri": "http://juice-shop:3000/config/databases.yml",
+							"nodeName": "http:\/\/juice-shop:3000\/config\/databases.yml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "541",
+							"uri": "http://juice-shop:3000/core",
+							"nodeName": "http:\/\/juice-shop:3000\/core",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "507",
+							"uri": "http://juice-shop:3000/elmah.axd",
+							"nodeName": "http:\/\/juice-shop:3000\/elmah.axd",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "546",
+							"uri": "http://juice-shop:3000/filezilla.xml",
+							"nodeName": "http:\/\/juice-shop:3000\/filezilla.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "574",
+							"uri": "http://juice-shop:3000/i.php",
+							"nodeName": "http:\/\/juice-shop:3000\/i.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "561",
+							"uri": "http://juice-shop:3000/id_dsa",
+							"nodeName": "http:\/\/juice-shop:3000\/id_dsa",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "560",
+							"uri": "http://juice-shop:3000/id_rsa",
+							"nodeName": "http:\/\/juice-shop:3000\/id_rsa",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "573",
+							"uri": "http://juice-shop:3000/info.php",
+							"nodeName": "http:\/\/juice-shop:3000\/info.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "559",
+							"uri": "http://juice-shop:3000/key.pem",
+							"nodeName": "http:\/\/juice-shop:3000\/key.pem",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "532",
+							"uri": "http://juice-shop:3000/lfm.php",
+							"nodeName": "http:\/\/juice-shop:3000\/lfm.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "160",
+							"uri": "http://juice-shop:3000/main.js",
+							"nodeName": "http:\/\/juice-shop:3000\/main.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "application/javascript",
+							"otherinfo": ""
+						},
+						{
+							"id": "181",
+							"uri": "http://juice-shop:3000/media/font-mfizz-4UOGIENA.woff",
+							"nodeName": "http:\/\/juice-shop:3000\/media\/font-mfizz-4UOGIENA.woff",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "font/woff",
+							"otherinfo": ""
+						},
+						{
+							"id": "163",
+							"uri": "http://juice-shop:3000/media/material-icons-LEZCGFVT.woff2",
+							"nodeName": "http:\/\/juice-shop:3000\/media\/material-icons-LEZCGFVT.woff2",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "font/woff2",
+							"otherinfo": ""
+						},
+						{
+							"id": "558",
+							"uri": "http://juice-shop:3000/myserver.key",
+							"nodeName": "http:\/\/juice-shop:3000\/myserver.key",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "572",
+							"uri": "http://juice-shop:3000/phpinfo.php",
+							"nodeName": "http:\/\/juice-shop:3000\/phpinfo.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "159",
+							"uri": "http://juice-shop:3000/polyfills.js",
+							"nodeName": "http:\/\/juice-shop:3000\/polyfills.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "application/javascript",
+							"otherinfo": ""
+						},
+						{
+							"id": "557",
+							"uri": "http://juice-shop:3000/privatekey.key",
+							"nodeName": "http:\/\/juice-shop:3000\/privatekey.key",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "156",
+							"uri": "http://juice-shop:3000/rolldown-runtime-kqx1xuJ_.js",
+							"nodeName": "http:\/\/juice-shop:3000\/rolldown-runtime-kqx1xuJ_.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "application/javascript",
+							"otherinfo": ""
+						},
+						{
+							"id": "158",
+							"uri": "http://juice-shop:3000/scripts.js",
+							"nodeName": "http:\/\/juice-shop:3000\/scripts.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "application/javascript",
+							"otherinfo": ""
+						},
+						{
+							"id": "571",
+							"uri": "http://juice-shop:3000/server-info",
+							"nodeName": "http:\/\/juice-shop:3000\/server-info",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "540",
+							"uri": "http://juice-shop:3000/server-status",
+							"nodeName": "http:\/\/juice-shop:3000\/server-status",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "556",
+							"uri": "http://juice-shop:3000/server.key",
+							"nodeName": "http:\/\/juice-shop:3000\/server.key",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "542",
+							"uri": "http://juice-shop:3000/sftp-config.json",
+							"nodeName": "http:\/\/juice-shop:3000\/sftp-config.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "547",
+							"uri": "http://juice-shop:3000/sitemanager.xml",
+							"nodeName": "http:\/\/juice-shop:3000\/sitemanager.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "567",
+							"uri": "http://juice-shop:3000/sites/default/files/.ht.sqlite",
+							"nodeName": "http:\/\/juice-shop:3000\/sites\/default\/files\/.ht.sqlite",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "554",
+							"uri": "http://juice-shop:3000/sites/default/private/files/backup_migrate/scheduled/test.txt",
+							"nodeName": "http:\/\/juice-shop:3000\/sites\/default\/private\/files\/backup_migrate\/scheduled\/test.txt",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "157",
+							"uri": "http://juice-shop:3000/styles.css",
+							"nodeName": "http:\/\/juice-shop:3000\/styles.css",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/css",
+							"otherinfo": ""
+						},
+						{
+							"id": "575",
+							"uri": "http://juice-shop:3000/test.php",
+							"nodeName": "http:\/\/juice-shop:3000\/test.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "510",
+							"uri": "http://juice-shop:3000/trace.axd",
+							"nodeName": "http:\/\/juice-shop:3000\/trace.axd",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "565",
+							"uri": "http://juice-shop:3000/vb_test.php",
+							"nodeName": "http:\/\/juice-shop:3000\/vb_test.php",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "570",
+							"uri": "http://juice-shop:3000/vim_settings.xml",
+							"nodeName": "http:\/\/juice-shop:3000\/vim_settings.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "549",
+							"uri": "http://juice-shop:3000/winscp.ini",
+							"nodeName": "http:\/\/juice-shop:3000\/winscp.ini",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "544",
+							"uri": "http://juice-shop:3000/ws_ftp.ini",
+							"nodeName": "http:\/\/juice-shop:3000\/ws_ftp.ini",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "527",
+							"uri": "http://juice-shop:3000/zap8945272699950722552",
+							"nodeName": "http:\/\/juice-shop:3000\/zap8945272699950722552",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "446",
+							"uri": "http://juice-shop:3000",
+							"nodeName": "http:\/\/juice-shop:3000 ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "109",
+							"uri": "http://juice-shop:3000/?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/juice-shop:3000\/ (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo t47apopq1rit...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "112",
+							"uri": "http://juice-shop:3000/?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/juice-shop:3000\/ (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo t47apopq1ritwma47znk',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "447",
+							"uri": "http://juice-shop:3000/b2b",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "110",
+							"uri": "http://juice-shop:3000/b2b?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo t47apopq1rit...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "113",
+							"uri": "http://juice-shop:3000/b2b?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo t47apopq1ritwma47znk',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "448",
+							"uri": "http://juice-shop:3000/b2b/v2",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2 ()(class.module.classLoader.DefaultAssertio...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "114",
+							"uri": "http://juice-shop:3000/b2b/v2?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe \/C echo t47apopq1rit...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "115",
+							"uri": "http://juice-shop:3000/b2b/v2?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input",
+							"nodeName": "http:\/\/juice-shop:3000\/b2b\/v2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo t47apopq1ritwma47znk',$...)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "162",
+							"uri": "http://juice-shop:3000/socket.io/?EIO=4&transport=polling&t=n452nza7&sid=8pO09nlTOUVLm2spAABV",
+							"nodeName": "http:\/\/juice-shop:3000\/socket.io\/ (EIO,sid,t,transport)(40)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						}
+					],
+					"count": "246",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "14"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 400 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "444",
+							"uri": "http://juice-shop:3000?aaa=bbb",
+							"nodeName": "http:\/\/juice-shop:3000 (aaa)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "441",
+							"uri": "http://juice-shop:3000?class.module.classLoader.DefaultAssertionStatus=nonsense",
+							"nodeName": "http:\/\/juice-shop:3000 (class.module.classLoader.DefaultAssertio...)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "807"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

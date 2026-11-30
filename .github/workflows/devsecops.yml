@@ -1,8 +1,8 @@
 name: devsecops
 
 # Pipeline de seguridad. Fase 3: secretos, SAST y verificacion de excepciones. Fase 4: SBOM y SCA.
-# Las Fases 5 y 6 agregan build, iac y dast con `needs` sobre estos jobs.
-# Umbrales: security/sast/hallazgos-sast.md (seccion 2) y security/sbom/informe-sca.md (seccion 2).
+# Fase 5: iac. Fase 6: dast (ZAP contra la imagen endurecida). Todos dependen de secretos y sast.
+# Umbrales: hallazgos-sast.md §2, informe-sca.md §2, informe-iac.md y hallazgos-dast.md §2.
 
 on:
   pull_request:
@@ -156,6 +156,46 @@ jobs:
           name: iac-reportes
           path: reports/*.json
           if-no-files-found: ignore
+
+  dast:
+    name: dast (zap baseline + autenticado)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    needs: [secretos, sast]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      # La misma imagen y compose endurecidos de la Fase 5; --wait espera al HEALTHCHECK.
+      - name: Construir y levantar la aplicacion
+        run: docker compose -f infra/docker-compose.yml up -d --build --wait --wait-timeout 300
+
+      # G6-3: el script rechaza cualquier objetivo que no sea el contenedor propio.
+      # G6-1 y G6-2: el gate falla con alertas Altas no ignoradas o Medias sin decision en .zap/rules.tsv.
+      - name: ZAP baseline, escaneo autenticado y gate
+        run: node scripts/dast.mjs ci
+
+      - name: Logs de la aplicacion
+        if: failure()
+        run: docker compose -f infra/docker-compose.yml logs --tail 200
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: dast-reportes
+          path: |
+            reports/dast/*.html
+            reports/dast/*.json
+          if-no-files-found: ignore
+
+      - name: Detener la aplicacion
+        if: always()
+        run: docker compose -f infra/docker-compose.yml down -v
 
   politica-excepciones:
     name: politica de excepciones

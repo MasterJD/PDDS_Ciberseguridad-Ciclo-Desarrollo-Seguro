@@ -5,6 +5,8 @@ dist/
 frontend/dist/
 coverage/
 reports/
+# Evidencia de la Fase 6: reportes HTML/JSON generados por ZAP (enlaces http:// a la instancia local)
+security/dast/reportes/
 test/
 cypress/
 *.spec.ts
