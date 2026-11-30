@@ -21,6 +21,11 @@ updates:
       - dependency-name: base64url       # EX-26
       - dependency-name: sanitize-html   # EX-27
       - dependency-name: marsdb          # EX-28
+      # Copias anidadas bajo dependencias ignoradas: su actualizacion de seguridad sube tambien al padre
+      # (PR #20 con sanitize-html y PR #21 con express-jwt, cerrados). La copia de primer nivel ya esta en
+      # la ultima version (lodash 4.18.1, moment 2.31.0); las anidadas tienen VEX en security/vex/.
+      - dependency-name: lodash          # EX-27, VEX lodash-2.4.2
+      - dependency-name: moment          # EX-26, VEX moment-2.0.0
 
   - package-ecosystem: npm
     directory: /frontend

@@ -247,7 +247,7 @@ la construcción de la expresión. Por eso la excepción es de clase D y la regl
 | `server.ts:183-184` CORS abierto | Verdadero positivo | Cualquier origen puede leer respuestas; se corrige en Fase 7 (EX-21) |
 | `server.ts:273-285` listado de directorios (×4) | Verdadero positivo | Reto de documentos y logs expuestos (EX-05, EX-18) |
 | `routes/fileServer.ts:32` y similares `res.sendFile` (×4) | **Parcial** | Sin traversal posible: el nombre no puede contener `/` (`fileServer.ts:17`) y se resuelve bajo `ftp/`. El riesgo real es otro: la allowlist de extensión se elude con *poison null byte* (`cutOffPoisonNullByte`) |
-| `routes/redirect.ts:18` redirección abierta | Verdadero positivo | La allowlist usa `startsWith` y es eludible (EX-19) |
+| `routes/redirect.ts:18` redirección abierta | Verdadero positivo | `isRedirectAllowed` (`lib/insecurity.ts:139`) acepta cualquier URL que contenga una entrada de la allowlist (`includes`), así que es eludible (EX-19; confirmado por DAST-02) |
 | `.npmrc` y `frontend/.npmrc` sin `minimum-release-age` | Verdadero positivo, bajo | Cadena de suministro; se resuelve en Fase 4 (EX-22) |
 | `scripts/package.mjs:120` MD5 | Verdadero positivo, bajo | Suma de verificación de artefactos, no de contraseñas (EX-23) |
 

@@ -19,10 +19,15 @@ ejercicio del proyecto SSDLC sobre el fork de Juice Shop.
 docker build -f infra/Dockerfile -t juice-shop:ssdlc .
 
 # Ejecución local endurecida
-docker compose -f infra/docker-compose.yml up -d --build
+docker compose -f infra/docker-compose.yml up -d --build --wait
 curl -s http://127.0.0.1:3000/rest/admin/application-version
-docker compose -f infra/docker-compose.yml down
+docker compose -f infra/docker-compose.yml down -v
 ```
+
+Los volúmenes `juice-frontend` y `juice-i18n` se rellenan con el contenido de la imagen al crearse. Tras
+reconstruir la imagen hay que borrarlos (`down -v`); si no, se sigue sirviendo el frontend anterior. El
+compose crea la red `juice-shop-net`, que usa ZAP en la Fase 6 (`node scripts/dast.mjs`, ver
+`security/dast/hallazgos-dast.md`). Los comandos son los mismos en macOS, Linux y Windows (PowerShell).
 
 ## Volver a escanear
 

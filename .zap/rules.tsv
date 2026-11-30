@@ -1,0 +1,23 @@
+# Reglas de ZAP (Fase 6). Formato: ID<TAB>ACCION<TAB>comentario[<TAB>alcance]. Acciones: IGNORE, WARN, FAIL.
+# IGNORE exige una EX-nn vigente (job politica-excepciones). WARN registra la decision para G6-2.
+# Alcance (opcional): regex de URL; el gate solo ignora las instancias que la cumplen. ZAP lo lee como comentario.
+# Analisis de cada decision: security/dast/hallazgos-dast.md
+40018	IGNORE	EX-15: SQLi de la busqueda, mecanica de los retos UNION y esquema (DAST-01)	/rest/products/search
+20019	IGNORE	EX-19: redireccion abierta por allowlist con includes, mecanica del reto (DAST-02)	/redirect\?
+10028	IGNORE	EX-19: redireccion a un destino de la allowlist, comportamiento del reto (DAST-02)	/redirect\?
+10098	WARN	CORS abierto: EX-21 temporal, correccion en Fase 7 hasta el 15-dic-2026 (DAST-03)
+10038	WARN	Sin CSP: correccion en Fase 7 como mitigacion parcial de EX-02 (DAST-04)
+90022	WARN	Traza de pila de errorhandler con NODE_ENV=production: contradice el control de EX-06, Fase 7 (DAST-05)
+100000	WARN	Errores 500 ante cuerpos malformados en el API scan; misma causa que 90022 (DAST-05)
+2	WARN	Falso positivo: 192.168.99.100 es una redireccion OAuth de ejemplo en config/default.yml (FP-1)
+3	WARN	Falso positivo: sid de transporte de socket.io, no autentica; la sesion es el JWT en cabecera (FP-2)
+10020	WARN	Solo en respuestas de sondeo de socket.io, que no son HTML enmarcable; el resto lleva X-Frame-Options (FP-2)
+10021	WARN	Solo en respuestas de socket.io, que no pasan por helmet.noSniff; revisar en Fase 7 con las cabeceras
+10096	WARN	Marcas de tiempo de la configuracion publica; sin impacto
+10110	WARN	Funciones JS peligrosas en el bundle de Angular; cubierto por SAST y EX-02
+10063	WARN	Cabecera Feature-Policy obsoleta enviada por la app; sustituir por Permissions-Policy en Fase 7
+90004	WARN	Sin COEP/COOP; endurecimiento de cabeceras en Fase 7 junto con CSP (REQ-39)
+10010	WARN	Cookie sin HttpOnly: EX-20 temporal, correccion en Fase 7
+100001	WARN	La SPA responde text/html en rutas desconocidas; comportamiento esperado de Angular
+10024	WARN	Correo en la URL de /rest/user/security-question; diseno del flujo de recuperacion, sin dato sensible nuevo
+120000	WARN	Total de la cesta en sessionStorage; no es un dato sensible

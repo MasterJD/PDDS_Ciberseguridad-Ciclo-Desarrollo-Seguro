@@ -6,7 +6,7 @@
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
 > **Última actualización:** 30-nov-2026
-> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada (PR #1) · Fase 1 en curso (1 de 4 documentos) · Fase 4 cerrada (PR #2) · Fase 5 cerrada (PR #19, `iac` en verde) · Fase 6 siguiente · Fases 7–8 no iniciadas
+> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada (PR #1) · Fase 1 en curso (1 de 4 documentos) · Fase 4 cerrada (PR #2) · Fase 5 cerrada (PR #19, `iac` en verde) · Fase 6 en cierre (escaneos y análisis hechos; falta el job `dast` en verde en GitHub y las capturas) · Fases 7–8 no iniciadas
 
 ---
 
@@ -65,7 +65,7 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 | 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | Completada | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-25 aprobadas; captura de VS Code cubierta por `sast_01` (criterio del catedrático: una sola persona hizo la fase); primer run del CI ejecutado (`sast` corregido con `setuptools<81`); PR #1 fusionado (`0233ba4`), 4 checks en verde, Code scanning con 31 alertas aceptadas y capturas `sast_03` a `sast_05` | 17001969 (revisor 17001625) | 29-nov-2026 |
 | 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/`, `.trivyignore.yaml`, `.github/dependabot.yml`, job `sca` | Completada | Lockfiles versionados; SBOM Syft (540 + 540 componentes); Trivy 57 vulnerabilidades, 26 avisos altos o críticos: 17 VEX y 9 excepciones; gate en 0; Dependency-Track con política G4-2 (9 violaciones, todas EX); EX-26 a EX-28 aprobadas; PR #2 fusionado con `sca` en verde; Dependabot activo (51 alertas, 16 PR) | 17001969 (revisor 17001625) | 29-nov-2026 |
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/`, `security/iac/` | Completada | PR #19 fusionado (`d0fb7cc`) con `iac` en verde; imagen distroless de 536 MB que arranca; Trivy config y Checkov en 0 con 8 omisiones justificadas | 17001625 (revisor 17001969) | 30-nov-2026 |
-| 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/`, `security/dast/` | No iniciada | Pasos preparados en la guía §9 | 17001625 (revisor 17001969) | — |
+| 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/`, `scripts/dast.mjs`, `security/dast/`, job `dast` | En curso | ZAP 2.17.1 por digest en red aislada; baseline, full, API y autenticado (JWT de usuario desechable, prueba positiva y negativa); gate G6-1 a G6-5 con pruebas negativas; 5 hallazgos verdaderos (SQLi y redirección abierta aceptadas por EX-15 y EX-19 con alcance; CORS, CSP y traza de errores a la Fase 7) y 2 falsos positivos; DAST-05 contradice el control de EX-06; corregido el arranque del compose de la Fase 5 | 17001625 (revisor 17001969) | 30-nov-2026 |
 | 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `.github/`, `security/politica-de-bloqueo.md` | No iniciada | — | — | — |
 | 8 · Pentest y madurez | Plan + comparación antes/después | `security/pentest-plan.md`, `samm-final.md` | No iniciada | — | — | — |
 
@@ -168,6 +168,13 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 5 | 30-nov | `infra/docker-compose.yml` | `read_only`, `cap_drop: ALL`, `no-new-privileges`, límites y puerto en loopback | Verificación manual; Trivy 0.76.2 no analiza compose suelto |
 | 5 | 30-nov | `infra/terraform/` | EC2 sin IP pública, IMDSv2, EBS cifrado, SG restringido, rol IAM, KMS y buckets cifrados | Trivy config 0; Checkov 0 con 8 omisiones documentadas |
 | 5 | 30-nov | `security/iac/informe-iac.md` y `security/iac/reportes/` | Antes/después y salidas crudas de Trivy y Checkov | 4 reportes versionados |
+| 4 | 30-nov | `.github/dependabot.yml` | `lodash` y `moment` añadidos al `ignore`; PR #20 y #21 cerrados (tocaban EX-27 y EX-26, gate `sca` en rojo), #13 y #14 cerrados por duplicados | Las copias de primer nivel ya están en la última versión; las anidadas tienen VEX |
+| 5/6 | 30-nov | `infra/docker-compose.yml` | Volúmenes `juice-frontend` y `juice-i18n`; red interna `juice-shop-dast` para ZAP | Con `read_only` el contenedor moría con `EROFS`; ahora arranca sano en 6 s. Desde la red interna, ZAP alcanza la app y no sale a Internet |
+| 6 | 30-nov | `scripts/dast.mjs` | Runner de ZAP para macOS, Windows y Linux; usuario desechable y verificación 401/200 del token; gate G6-1 a G6-3 con alcance por URL | Pruebas negativas: Media sin decisión, Alta fuera de alcance y host ajeno devuelven 1 |
+| 6 | 30-nov | `.zap/rules.tsv`, `.zap/plan-ci.yaml`, `.zap/plan-autenticado.yaml` | Decisiones por regla (3 `IGNORE` con EX-15 y EX-19 y alcance, 16 `WARN`) y planes del Automation Framework con `failOnWarning` | Sin token el plan da 7 diferencias de código y sale con 2; con token, 0 |
+| 6 | 30-nov | `.github/workflows/devsecops.yml` (job `dast`) | Construye la imagen, levanta el compose con `--wait`, ejecuta `node scripts/dast.mjs ci` y sube `dast-reportes` | Mismo comando en local: exit 0. **Aún no ejecutado en GitHub** |
+| 6 | 30-nov | `scripts/check-semgrep-exceptions.mjs` | Valida también `.zap/rules.tsv` (G6-5) | 25 supresiones, 10 ignorados de Trivy y 3 reglas ZAP ignoradas; exit 0 |
+| 6 | 30-nov | `security/dast/hallazgos-dast.md` y `security/dast/reportes/` | Configuración, gates, resultados por escaneo, análisis DAST-01 a DAST-05 y FP-1/FP-2; 10 reportes HTML y JSON | 5 VP (SQLi, redirección abierta, CORS, CSP, traza de errores) y 2 FP (IP de ejemplo, `sid` de socket.io) |
 
 ---
 
@@ -208,6 +215,12 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-31 | Imagen distroless con bases fijadas por digest y build dentro de la imagen | Copiar `frontend/dist` precompilado como hace el Dockerfile de upstream | El build desde un clon limpio deja de depender de artefactos locales y el digest elimina la deriva de la base |
 | D-32 | Trivy config y Checkov como gates de IaC, con umbral HIGH/CRITICAL en Trivy | Solo Checkov; solo revisión manual | Dos motores con reglas distintas; Trivy además escanea la imagen. Las omisiones de Checkov quedan en el código con su motivo |
 | D-33 | Terraform de una sola región: sin replicación entre regiones ni notificaciones S3 | Implementar replicación y eventos para pasar todos los checks | El taller no tiene segundo destino ni consumidor de eventos; añadirlos sería coste sin función. Se documentan como omisión, no como hallazgo oculto |
+| D-34 | ZAP se ejecuta en una red Docker `internal` compartida solo con la app | Confiar en el alcance de ZAP; `host.docker.internal` | El spider AJAX siguió enlaces a GitHub en la primera ejecución (descartada). La red sin salida hace G6-3 técnico, y la misma URL `http://juice-shop:3000` sirve en macOS, Windows y el CI |
+| D-35 | Gate DAST propio sobre el JSON, con alcance por URL en `rules.tsv` | `-c rules.tsv` de los paquetes de ZAP; `fail_action` de `zaproxy/action-baseline` | El `IGNORE` de ZAP silencia la regla en todas las URL y el Automation Framework no lee `rules.tsv`; un solo gate trata igual todos los reportes |
+| D-36 | Autenticación con un usuario desechable registrado por el script | Cuentas de los retos (`admin@juice-sh.op`) | No se versiona ninguna credencial nueva y el escaneo no depende de datos de los retos |
+| D-37 | En el CI solo baseline y autenticado pasivo; activo, API y full en local | Escaneo activo en cada PR | El activo autenticado tarda 8 min en local y el full hasta 35; el CI ya construye la imagen. Se repiten antes de la entrega |
+| D-38 | Medias sin reto que las sostenga (CSP, traza de errores) quedan en `WARN` con corrección en la Fase 7, sin excepción nueva | Abrir EX-29 y siguientes | Una excepción es para riesgo aceptado; estas se van a corregir. El `WARN` con comentario es la decisión registrada que exige G6-2 |
+| D-39 | `scanner.threadPerHost=2` en el full scan | Desactivar la regla DOM XSS | Con los hilos por defecto ZAP se quedó sin memoria; la regla DOM XSS es la que cubre la búsqueda de Juice Shop y no se quita |
 
 ---
 
@@ -230,7 +243,10 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | R-13 | Dependency-Track es local: sus datos no viajan con el repositorio | Bajo | El compose y el procedimiento (`informe-sca.md` §6) permiten reconstruirlo; las capturas son la evidencia |
 | R-14 | El job `sca` descarga ~1900 paquetes con `npm ci` y la base de Trivy en cada run | Bajo | Aceptado; añadir caché si el tiempo del pipeline molesta |
 | R-15 | Los VEX dependen del uso actual de cada paquete | Medio | Revisarlos si cambian `routes/order.ts`, el uso de `sanitize-html`, la cadena JWT o el uso de `ethers` |
-| R-16 | Los gates de seguridad pasan en PR que rompen la aplicación o un reto (16 PR de Dependabot en verde, incluido #18) | Medio | Revisar a mano los PR de dependencias; añadir pruebas funcionales al pipeline en la Fase 7 |
+| R-16 | Los gates de seguridad pasan en PR que rompen la aplicación o un reto (16 PR de Dependabot en verde, incluido #18) | Medio | Revisar a mano los PR de dependencias; añadir pruebas funcionales al pipeline en la Fase 7. El job `dast` ya exige que la imagen arranque y responda |
+| R-17 | El control compensatorio de EX-06 ("`errorhandler` se desactiva en producción") no existe: DAST-04 muestra la traza con `NODE_ENV=production` | Medio | Corregir en la Fase 7 (registrar `errorhandler()` solo fuera de producción) o reformular EX-06 con firma del revisor |
+| R-18 | Los volúmenes `juice-frontend` y `juice-i18n` conservan el contenido de la imagen anterior tras reconstruir | Bajo | `docker compose ... down -v` antes de volver a levantar (documentado en `infra/README.md`); el CI siempre parte de cero |
+| R-19 | El job `dast` construye la imagen completa (Angular incluido) en cada PR | Bajo | Aceptado; añadir caché de capas si la duración molesta |
 
 ---
 
@@ -265,6 +281,13 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | Prueba negativa SCA | Mismo comando sin EX-28 / sin el VEX de `tar` | Código 1 en ambos casos | 29-nov |
 | SAST tras la Fase 4 | Semgrep 1.136.0 con el comando del CI | 29 hallazgos, todos suprimidos; exit 0 | 29-nov |
 | Secretos tras la Fase 4 | `gitleaks dir . --config .gitleaks.toml` | Sin hallazgos (lockfiles incluidos) | 29-nov |
+| Arranque con el compose endurecido | `docker compose -f infra/docker-compose.yml up -d --build --wait` | Antes: `EROFS` y reinicios; después: `healthy` en 6 s | 30-nov |
+| DAST del CI en local | `node scripts/dast.mjs ci` | Baseline 16 URL y autenticado 210 URL + 8 rutas protegidas; gate superado; exit 0 | 30-nov |
+| DAST autenticado completo | `node scripts/dast.mjs auth` | Spider, AJAX y activo (5 min); 1 Alta (SQLi, EX-15), 2 Medias con decisión | 30-nov |
+| DAST de la API | `node scripts/dast.mjs api` | 4 URL de `swagger.yml`; 0 Altas, 1 Media con decisión | 30-nov |
+| DAST full sin sesión | `node scripts/dast.mjs full` | 1.er intento: ZAP sin memoria en DOM XSS (código 3). Con 2 hilos: 110 URL, 2 Altas (redirección, EX-19), 4 Medias con decisión; gate superado | 30-nov |
+| SAST y secretos sobre lo nuevo | Semgrep 1.136.0 (mismos rulesets del CI) y gitleaks 8.30.1 | Semgrep: 18 archivos, 0 hallazgos; gitleaks: sin fugas, también en los reportes de ZAP | 30-nov |
+| Pruebas negativas DAST | Gate sin decisiones, SQLi fuera de alcance, host ajeno, plan sin token | Exit 1 en los tres primeros; el plan sin token sale con 2 | 30-nov |
 
 
 > **Requisito de entorno:** Angular 22 exige Node `^22.22.3 || ^24.15.0 || >=26.0.0`. Con Node 22.14 el
@@ -283,7 +306,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 | Herramienta | Uso | Archivos afectados | Revisado por el equipo |
 |---|---|---|---|
 | Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md` | `deliveries/ENTREGA.md`, `README.md`, limpieza de base | Pendiente de revisión |
-| Asistente de IA (Claude Code) | Fase 4: lockfiles, SBOM, Trivy, VEX, Dependabot, Dependency-Track (configuración por API y capturas) e `informe-sca.md`. Fase 3: captura de CodeQL en VS Code, reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `security/sast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
+| Asistente de IA (Claude Code) | Fase 6: runner y gate de ZAP, planes del Automation Framework, job `dast`, red aislada, corrección del compose, ejecución de los escaneos y redacción de `hallazgos-dast.md`. Fase 4: lockfiles, SBOM, Trivy, VEX, Dependabot, Dependency-Track (configuración por API y capturas) e `informe-sca.md`. Fase 3: captura de CodeQL en VS Code, reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `scripts/dast.mjs`, `.zap/`, `infra/docker-compose.yml`, `security/sast/`, `security/dast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
 
 > Completar con cualquier otra herramienta usada (Copilot, ChatGPT, etc.). El equipo debe poder explicar
 > cada diagrama, requisito y amenaza sin depender del asistente.
@@ -303,9 +326,11 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 6. Completar la Fase 1 con los tres documentos restantes: `arquitectura.md`, `dfd.md` (reutiliza
    `amenazas.md` §3.3) y `clasificacion-datos.md`.
 7. ~~Iniciar Fase 3 (secretos + SAST)~~ **Cerrada**: PR #1 fusionado (`0233ba4`), pipeline verde, Code scanning publicado y capturas `sast_01` a `sast_05`.
-7b. ~~Iniciar Fase 4~~ **Cerrada**: PR #2 fusionado, job `sca` en verde en `main`, Dependabot activo y `sca_03` tomada. PR #18 cerrado sin fusionar (EX-26). Queda decidir los demás PR de Dependabot (triaje en `informe-sca.md` §5.3).
+7b. ~~Iniciar Fase 4~~ **Cerrada**: PR #2 fusionado, job `sca` en verde en `main`, Dependabot activo y `sca_03` tomada. PR #18 cerrado sin fusionar (EX-26). PR #13, #14, #20 y #21 cerrados el 30-nov; los demás, en el triaje de `informe-sca.md` §5.3.
 7c. ~~Fase 5~~ **Cerrada**: PR #19 fusionado (`d0fb7cc`), seis checks en verde incluido `iac`, imagen de 536 MB escaneada y arrancando.
-7d. Fase 6 (DAST): `.zap/rules.tsv` y `plan.yaml`, baseline, full scan, API scan y escaneo autenticado; análisis de 5 hallazgos en `security/dast/`.
+7d. Fase 6 (DAST): escaneos, gate y análisis hechos (`security/dast/hallazgos-dast.md`). Falta abrir el PR para ver
+    el job `dast` en verde y tomar las capturas `dast_01` (run del job), `dast_02` (reporte HTML autenticado) y
+    `dast_03` (prueba negativa del gate o del plan sin token).
 8. Preparar el documento técnico PDF (15-25 p.) y el ensayo de defensa.
 
 ---
@@ -316,7 +341,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 |---|---:|---|---|
 | Diseño y requisitos | 3 | `security/diseno/` (Fase 1) | En curso |
 | Modelo de amenazas | 3 | `security/threat-model/` (Fase 2) | Completada |
-| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | En curso (secretos, SAST y SCA) |
+| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | Secretos, SAST, SCA e IaC en verde; DAST implementado, pendiente del primer run |
 | Guardrails y política | 2 | `security/politica-de-bloqueo.md` (Fase 7) | Pendiente |
 | Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | Pendiente |
 | Plan de pentest y madurez | 2 | `security/pentest-plan.md` + `samm-final.md` (Fase 8) | Pendiente |

@@ -21,6 +21,9 @@ services:
     cpus: 2.0
     ports:
       - "127.0.0.1:3000:3000"
+    networks:
+      - default
+      - dast
     environment:
       NODE_ENV: production
     tmpfs:
@@ -30,6 +33,11 @@ services:
       - juice-logs:/app/logs
       - juice-uploads:/app/uploads
       - juice-ftp:/app/ftp
+      # El arranque reescribe index.html y copia avatares en frontend/dist, y restaura i18n/.
+      # Sin estos volumenes el contenedor muere con EROFS (detectado en la Fase 6). Docker los
+      # rellena con el contenido de la imagen al crearlos: tras reconstruir, usar `down -v`.
+      - juice-frontend:/app/frontend/dist/frontend
+      - juice-i18n:/app/i18n
     healthcheck:
       test:
         - CMD
@@ -47,8 +55,20 @@ services:
         max-size: "10m"
         max-file: "3"
 
+# `default` publica el puerto en loopback. `dast` es interna (sin salida a Internet): ZAP (Fase 6) solo se
+# une a ella y ataca http://juice-shop:3000 igual en macOS, Windows y el CI, sin poder alcanzar a terceros
+# aunque el spider AJAX siga un enlace externo (control tecnico de G6-3).
+networks:
+  default:
+    name: juice-shop-net
+  dast:
+    name: juice-shop-dast
+    internal: true
+
 volumes:
   juice-data:
   juice-logs:
   juice-uploads:
   juice-ftp:
+  juice-frontend:
+  juice-i18n:
