@@ -1,0 +1,165 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/blob/main/security/vex/tar-6.2.1.openvex.json",
+  "author": "Equipo SSDLC Juice Shop (autor 17001969, revisor 17001625)",
+  "timestamp": "2026-11-29T22:00:00-06:00",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59873"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-23745"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-23950"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-24842"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-26960"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-29786"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-31802"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59874"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-73566"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-53655"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59871"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59875"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@6.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar@6.2.1 solo llega como dependencia de node-gyp (sqlite3 -> node-gyp -> tar), que compila el modulo nativo durante la instalacion. La aplicacion nunca invoca node-gyp ni tar en ejecucion y no extrae archivos tar de terceros; las cargas ZIP usan unzipper. Analisis: security/sbom/informe-sca.md seccion 4."
+    }
+  ]
+}

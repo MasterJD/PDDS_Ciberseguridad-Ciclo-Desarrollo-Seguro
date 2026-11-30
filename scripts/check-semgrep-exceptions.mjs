@@ -46,9 +46,43 @@ for (const file of tracked) {
   })
 }
 
-console.log(`Supresiones encontradas: ${found} · excepciones registradas: ${registry.size}`)
+function checkException (where, ex) {
+  if (!registry.has(ex)) return errors.push(`${where}: ${ex} no existe en ${REGISTRY}`)
+  const { state, expires } = registry.get(ex)
+  if (!VALID_STATES.has(state)) errors.push(`${where}: ${ex} esta en estado "${state}"; requiere aprobacion del revisor (Vigente o Temporal)`)
+  else if (!expires || expires < now) errors.push(`${where}: ${ex} caduco o no tiene fecha de revision valida`)
+}
+
+// Fase 4: cada vulnerabilidad ignorada en Trivy cita una EX-nn valida y tiene fecha de caducidad
+let trivyEntries = 0
+let trivyBlock = null
+const closeBlock = () => {
+  if (!trivyBlock) return
+  trivyEntries++
+  const where = `.trivyignore.yaml (${trivyBlock.id})`
+  if (!trivyBlock.ex) errors.push(`${where}: sin statement EX-nn`)
+  else checkException(where, trivyBlock.ex)
+  if (!trivyBlock.expires || new Date(`${trivyBlock.expires}T23:59:59Z`) < now) errors.push(`${where}: sin expired_at o caducada`)
+  trivyBlock = null
+}
+let section = ''
+for (const line of readFileSync('.trivyignore.yaml', 'utf8').split('\n')) {
+  const top = /^(\w+):/.exec(line)
+  if (top) { closeBlock(); section = top[1]; continue }
+  if (section !== 'vulnerabilities') continue
+  const id = /^\s*-\s*id:\s*(\S+)/.exec(line)
+  if (id) { closeBlock(); trivyBlock = { id: id[1] }; continue }
+  if (!trivyBlock) continue
+  const ex = /statement:\s*"?(EX-\d+)/.exec(line)
+  if (ex) trivyBlock.ex = ex[1]
+  const exp = /expired_at:\s*(\d{4}-\d{2}-\d{2})/.exec(line)
+  if (exp) trivyBlock.expires = exp[1]
+}
+closeBlock()
+
+console.log(`Supresiones encontradas: ${found} · ignorados de Trivy: ${trivyEntries} · excepciones registradas: ${registry.size}`)
 if (errors.length > 0) {
   console.error(errors.map((e) => `  - ${e}`).join('\n'))
   process.exit(1)
 }
-console.log('Todas las supresiones tienen una excepcion vigente.')
+console.log('Todas las supresiones y los ignorados de Trivy tienen una excepcion vigente.')

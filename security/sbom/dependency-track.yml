@@ -1,0 +1,57 @@
+# Dependency-Track local (Fase 4). Basado en dev/compose.yaml de DependencyTrack/dependency-track 5.2.2,
+# simplificado: una sola replica, sin traefik y puertos publicados solo en 127.0.0.1.
+#   docker compose -f security/sbom/dependency-track.yml up -d
+#   UI:  http://localhost:8080   (primer acceso admin / admin, cambio de contrasena obligatorio)
+#   API: http://localhost:8081/api
+# Datos de demostracion locales; no exponer a ninguna red. Procedimiento en security/sbom/informe-sca.md.
+name: dtrack-juice-shop
+
+services:
+  frontend:
+    image: ghcr.io/dependencytrack/frontend:5.2.2
+    environment:
+      API_BASE_URL: "http://localhost:8081"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - apiserver
+    restart: unless-stopped
+
+  apiserver:
+    image: ghcr.io/dependencytrack/apiserver:5.2.2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+    environment:
+      DT_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/dtrack"
+      DT_DATASOURCE_USERNAME: "dtrack"
+      DT_DATASOURCE_PASSWORD: "${DT_DB_PASSWORD:-dtrack-local}"
+      DT_TELEMETRY_SUBMISSION_DEFAULT_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - apiserver-data:/data
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: "dtrack"
+      POSTGRES_USER: "dtrack"
+      POSTGRES_PASSWORD: "${DT_DB_PASSWORD:-dtrack-local}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dtrack -d dtrack"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    restart: unless-stopped
+
+volumes:
+  apiserver-data: {}
+  postgres-data: {}

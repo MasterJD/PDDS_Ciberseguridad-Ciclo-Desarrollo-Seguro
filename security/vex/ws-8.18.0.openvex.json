@@ -1,0 +1,35 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/blob/main/security/vex/ws-8.18.0.openvex.json",
+  "author": "Equipo SSDLC Juice Shop (autor 17001969, revisor 17001625)",
+  "timestamp": "2026-11-29T22:00:00-06:00",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-48779"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/ws@8.18.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "ws@8.18.0 llega al frontend por ethers -> @ethersproject/providers. El campo browser de @ethersproject/providers sustituye ./lib/ws por ./lib/browser-ws.js, que usa el WebSocket nativo del navegador; el codigo de ws no entra en el bundle de Angular. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-45736"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/ws@8.18.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "ws@8.18.0 llega al frontend por ethers -> @ethersproject/providers. El campo browser de @ethersproject/providers sustituye ./lib/ws por ./lib/browser-ws.js, que usa el WebSocket nativo del navegador; el codigo de ws no entra en el bundle de Angular. Analisis: security/sbom/informe-sca.md seccion 4."
+    }
+  ]
+}

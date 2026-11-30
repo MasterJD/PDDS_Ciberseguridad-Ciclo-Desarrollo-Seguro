@@ -256,7 +256,7 @@ Estado de todas las amenazas al cierre de la Fase 2: **Abierta**.
 | T-09 | Límite de tamaño en multer, cuotas, límite de concurrencia y validación por contenido | REQ-04, REQ-27, REQ-28 |
 | T-10 | Allowlist de campos, rol asignado en servidor y validación por esquema JSON | REQ-11, REQ-14, REQ-34 |
 | T-11 | Comprobación de propiedad en cada acceso a recurso | REQ-12, REQ-32 |
-| T-12 | Versionar lockfiles, SBOM por build, Grype con umbral, Dependabot y `npm ci` | REQ-36, REQ-37 |
+| T-12 | Versionar lockfiles, SBOM por build, Trivy con umbral, Dependabot y `npm ci` | REQ-36, REQ-37 |
 | T-13 | `permissions: contents: read`, pin de actions por SHA, environments y secret scanning | REQ-20, REQ-35 |
 | T-14 | Imagen por digest, FS read-only, drop de capabilities y `no-new-privileges` | REQ-35 |
 | T-15 | Secret scanning en pre-commit y CI, `.gitignore` y rotación documentada | REQ-20 |

@@ -1,7 +1,7 @@
 # Política de excepciones para vulnerabilidades intencionales (borrador)
 
 > **Fase 2 del proyecto SSDLC** · Aplicación: OWASP Juice Shop (fork propio)
-> **Estado:** borrador operativo (ampliado en la Fase 3: EX-15 a EX-25, aprobadas) · se consolida en `security/politica-de-bloqueo.md` durante la Fase 7
+> **Estado:** borrador operativo (ampliado en la Fase 3: EX-15 a EX-25, aprobadas; Fase 4: EX-26 a EX-28, propuestas; EX-22 retirada) · se consolida en `security/politica-de-bloqueo.md` durante la Fase 7
 > **Base:** [`amenazas.md`](./amenazas.md) y [`trazabilidad.md`](./trazabilidad.md)
 > **Fecha:** 29-nov-2026 · **Responsable:** _17001625_ · **Aprueba:** _17001969_
 
@@ -106,7 +106,7 @@ firma, regla 1 de §3). Cada una corresponde a una supresión `// nosemgrep: <re
 | EX-19 | Sin amenaza modelada | B | La redirección controlada por el usuario (`routes/redirect.ts:18`) es la mecánica del reto de redirección sin validar; la allowlist es deliberadamente incompleta | Regla DAST de redirección abierta; se propone añadir una amenaza T-19 al modelo en la revisión de la Fase 8 | Vigente | 29-may-2027 |
 | EX-20 | T-07 | Temporal | Cookie `token` sin `HttpOnly`, `Secure` ni `SameSite` (`lib/insecurity.ts`, `routes/updateUserProfile.ts`). Se corrige en la Fase 7 como una de las 5 remediaciones; no sostiene ningún reto | ZAP pasivo detecta la cookie sin banderas; regla propia `jsshop-cookie-without-httponly` impide nuevos usos | Temporal | 15-dic-2026 |
 | EX-21 | Línea base REQ-40 | Temporal | `cors()` abierto a cualquier origen (`server.ts`). Se corrige en la Fase 7 limitando origen y métodos; no sostiene ningún reto | Regla propia `jsshop-cors-allow-all`; ZAP verifica la cabecera `Access-Control-Allow-Origin` | Temporal | 15-dic-2026 |
-| EX-22 | T-12 | Temporal | `.npmrc` sin `minimum-release-age` (`.npmrc`, `frontend/.npmrc`). Se resuelve en la Fase 4 junto con el lockfile versionado (R-02) | Dependabot y Grype en la Fase 4; revisión manual de nuevas dependencias en cada PR | Temporal | 15-dic-2026 |
+| EX-22 | T-12 | Temporal | `.npmrc` sin `minimum-release-age` (`.npmrc`, `frontend/.npmrc`). Se resuelve en la Fase 4 junto con el lockfile versionado (R-02) | Dependabot y Trivy en la Fase 4; revisión manual de nuevas dependencias en cada PR | Retirada | 29-nov-2026 |
 | EX-23 | T-12 | Temporal | `scripts/package.mjs` genera sumas de verificación MD5 de los artefactos de `npm run package`. No es un control de contraseñas ni se ejecuta en la imagen; se cambia a SHA-256 cuando se toque el empaquetado | El script solo corre en un empaquetado manual local; el pipeline no publica esos artefactos | Temporal | 15-dic-2026 |
 
 ### 5.2 Ampliación por el escaneo de secretos (aprobadas)
@@ -128,9 +128,24 @@ hallazgos; una categoría de archivos fuera del alcance del análisis no es una 
 contenga secretos operativos. El revisor lo confirmó al firmar.
 
 Estado tras la aprobación: `Vigente` EX-15 a EX-19 (clase B y D) y `Temporal` EX-20 a EX-23 (fecha de cierre 15-dic-2026).
+**EX-22 retirada el 29-nov-2026 (Fase 4):** `.npmrc` y `frontend/.npmrc` fijan `min-release-age = 7` (npm ≥ 11.10), que
+es lo que exige la regla `npm-missing-minimum-release-age`; los comentarios `nosemgrep` se eliminaron.
+
+### 5.3 Ampliación de la Fase 4: dependencias (propuestas pendientes de aprobación)
+
+Abiertas el 29-nov-2026 por _17001969_ al ejecutar Trivy 0.76.2 sobre los SBOM. Cada una corresponde a entradas de
+`.trivyignore.yaml` con `statement: "EX-nn"` y `expired_at`. **Estado `Propuesta`: requieren la firma de
+_17001625_**; mientras tanto el job `politica-excepciones` falla. Los casos "no afectado" no son excepciones: se
+declaran con OpenVEX en `security/vex/` (§7). Análisis completo en `security/sbom/informe-sca.md`.
+
+| ID | Amenaza | Clase | Justificación | Control compensatorio | Estado | Revisión |
+|---|---|---|---|---|---|---|
+| EX-26 | T-02 | B | `express-jwt@0.1.3` y `jsonwebtoken@0.4.0` están fijadas a propósito en `package.json` (y arrastran `jsonwebtoken@0.1.0`, `jws@0.2.6` y `base64url@0.0.6`; `moment@2.0.0` se declara como VEX `not_affected`): sostienen los retos de JWT sin firma y forjado. Actualizarlas elimina esos retos | Trivy sigue reportando cualquier CVE nueva de estos paquetes (el ignorado es por CVE y purl exactos); Dependabot ignora solo estos nombres; instancia sin datos reales | Propuesta | 29-may-2027 |
+| EX-27 | T-07 | B | `sanitize-html@1.4.2` está fijada a propósito (su `lodash@2.4.2` se declara como VEX `not_affected`): sostiene los retos de XSS en reseñas. Actualizarla los elimina | Igual que EX-26; ZAP activo en la Fase 6 detecta el XSS resultante | Propuesta | 29-may-2027 |
+| EX-28 | T-04 | B | `marsdb@0.6.11` (GHSA-5mrr-rgp6-x4gr) no tiene versión corregida y es el almacén de reseñas y pedidos; reemplazarlo implica reescribir esas rutas | La entrada a MarsDB se valida como cadena desde la Fase 3 (D-25); prueba `PATCH multiple product review rejects an object id` | Propuesta | 29-may-2027 |
 
 Ninguna excepción de clase B cubre T-09, T-13 ni T-14: esos controles se corrigen y **bloquean** el pipeline,
-porque no afectan a ningún reto. T-12 solo tiene excepciones temporales (EX-22 y EX-23), con fecha de cierre.
+porque no afectan a ningún reto. T-12 solo tiene la excepción temporal EX-23 (EX-22 se retiró en la Fase 4).
 
 ---
 
@@ -166,10 +181,10 @@ justificación. No se usa para silenciar una dependencia sin análisis.
 | Semgrep | `// nosemgrep: <rule-id> -- EX-nn` en la línea anterior al hallazgo | Solo con EX vigente; lo comprueba `scripts/check-semgrep-exceptions.mjs` desde la Fase 3 |
 | CodeQL | *dismiss alert* en la pestaña Security con motivo y enlace a EX | Solo con EX vigente |
 | gitleaks | `.gitleaksignore` con la huella `archivo:regla:línea` y `.gitleaks.toml` para el alcance | Solo para EX-13, EX-14, EX-24 y EX-25 |
-| Grype | `.grype.yaml` con `ignore` y fecha de caducidad | Solo con VEX asociado |
+| Trivy | `.trivyignore.yaml` con `id`, `purls`, `expired_at` y `statement: "EX-nn"`; los no afectados van como OpenVEX en `security/vex/` (`--vex`) | Solo con EX vigente; lo comprueba `scripts/check-semgrep-exceptions.mjs` desde la Fase 4 |
 | ZAP | `.zap/rules.tsv` con `IGNORE` y comentario EX-nn | Solo para amenazas de clase B |
 
-El job `politica-excepciones` (creado en la Fase 3 y ampliado en la Fase 7) comprueba dos cosas: que ninguna supresión carezca de `EX-nn` vigente y que
+El job `politica-excepciones` (creado en la Fase 3 y ampliado en la Fase 7) comprueba dos cosas: que ninguna supresión de Semgrep ni ignorado de Trivy carezca de `EX-nn` vigente y que
 ninguna excepción haya caducado. Una supresión huérfana rompe el build.
 
 ---

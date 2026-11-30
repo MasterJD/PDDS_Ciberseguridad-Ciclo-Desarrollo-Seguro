@@ -39,6 +39,9 @@ Esta copia es un **fork depurado** de Juice Shop, preparado como línea base del
 | [`security/sast/hallazgos-sast.md`](security/sast/hallazgos-sast.md) | Configuración de secretos y SAST, umbrales de bloqueo y análisis de 5 hallazgos (Fase 3) |
 | [`.github/workflows/devsecops.yml`](.github/workflows/devsecops.yml) | Pipeline en cada PR hacia `main`: gitleaks, Semgrep y verificación de excepciones (Fase 3) |
 | [`.semgrep/rules/juice-shop.yml`](.semgrep/rules/juice-shop.yml) | Reglas propias de Semgrep ligadas al modelo de amenazas (Fase 3) |
+| [`security/sbom/informe-sca.md`](security/sbom/informe-sca.md) | SBOM CycloneDX, escaneo de dependencias con Trivy, priorización CVSS/EPSS/KEV y VEX (Fase 4) |
+| [`security/vex/`](security/vex/) | Declaraciones OpenVEX de las vulnerabilidades no explotables (Fase 4) |
+| [`.github/dependabot.yml`](.github/dependabot.yml) | Actualizaciones automáticas de dependencias npm y GitHub Actions (Fase 4) |
 | [`AGENTS.md`](AGENTS.md) | Convenciones del repositorio y reglas para asistentes de IA |
 
 ## Requisitos

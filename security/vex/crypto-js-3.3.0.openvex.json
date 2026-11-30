@@ -1,0 +1,35 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/MasterJD/PDDS_Ciberseguridad-Ciclo-Desarrollo-Seguro/blob/main/security/vex/crypto-js-3.3.0.openvex.json",
+  "author": "Equipo SSDLC Juice Shop (autor 17001969, revisor 17001625)",
+  "timestamp": "2026-11-29T22:00:00-06:00",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2023-46233"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/crypto-js@3.3.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "crypto-js@3.3.0 llega por pdfkit@0.11.0. pdfkit solo usa PBKDF2 y los numeros aleatorios de crypto-js en PDFSecurity, que se crea unicamente si el documento lleva ownerPassword o userPassword (PDFSecurity.create devuelve null en otro caso). routes/order.ts crea new PDFDocument() sin contrasenas, por lo que ese codigo no se ejecuta. Analisis: security/sbom/informe-sca.md seccion 4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-71851"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/crypto-js@3.3.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "crypto-js@3.3.0 llega por pdfkit@0.11.0. pdfkit solo usa PBKDF2 y los numeros aleatorios de crypto-js en PDFSecurity, que se crea unicamente si el documento lleva ownerPassword o userPassword (PDFSecurity.create devuelve null en otro caso). routes/order.ts crea new PDFDocument() sin contrasenas, por lo que ese codigo no se ejecuta. Analisis: security/sbom/informe-sca.md seccion 4."
+    }
+  ]
+}

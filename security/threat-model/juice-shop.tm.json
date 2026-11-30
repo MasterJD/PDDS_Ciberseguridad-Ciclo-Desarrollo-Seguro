@@ -791,7 +791,7 @@
                 {
                   "status": "Open",
                   "severity": "Medium",
-                  "mitigation": "Versionar lockfiles, SBOM por build y Grype con umbral; Dependabot. Control: Syft + Grype + npm ci. ASVS REQ-36, REQ-37",
+                  "mitigation": "Versionar lockfiles, SBOM por build y Trivy con umbral; Dependabot. Control: Syft + Trivy + npm ci (job sca). ASVS REQ-36, REQ-37",
                   "description": "El lockfile no se versiona (package-lock.json está en .gitignore) y el Dockerfile hace npm install --omit=dev, así que cada build resuelve versiones distintas y no hay verificación de integridad ni SCA reproducible sobre versiones exactas.",
                   "title": "Cadena de suministro sin verificación de integridad",
                   "type": "Tampering",

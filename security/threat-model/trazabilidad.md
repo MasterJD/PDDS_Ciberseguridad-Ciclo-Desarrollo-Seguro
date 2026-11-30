@@ -39,7 +39,7 @@ Cada fila cumple cuatro condiciones:
 | T-09 | REQ-04, 27, 28 | SAST + DAST + carga | Semgrep sobre `multer` sin `limits`; ZAP; carga de un archivo de 50 MB | SARIF; reporte ZAP; registro de la prueba con consumo de memoria | 3 y 6 | Abierta |
 | T-10 | REQ-11, 14, 34 | SAST + DAST autenticado | CodeQL de mass assignment; ZAP con sesión; registro con `role=admin` | SARIF; reporte ZAP; evidencia del rol creado | 3 y 6 | Abierta |
 | T-11 | REQ-12, 32 | DAST autenticado + manual | ZAP con dos usuarios de prueba; acceso a `/rest/basket/:id` de otro usuario | Reporte ZAP; captura de la respuesta con la cesta ajena | 6 | Abierta |
-| T-12 | REQ-36, 37 | SCA | Syft a CycloneDX y Grype `--fail-on high`; Dependabot activo | SBOM versionado; reporte de Grype; alerta de Dependabot | 4 | Abierta |
+| T-12 | REQ-36, 37 | SCA | Syft a CycloneDX y Trivy con umbral HIGH/CRITICAL (job `sca`); VEX; Dependabot activo | `security/sbom/*.cdx.json`; `informe-sca.md`; artefacto `sbom-y-sca` | 4 | Mitigada en el pipeline (29-nov) |
 | T-13 | REQ-20, 35 | Revisión + análisis de workflow | `actionlint` y `zizmor`; `permissions: contents: read`; actions fijadas por SHA | Workflow versionado; salida de zizmor sin hallazgos | 3 | Abierta |
 | T-14 | REQ-35 | IaC + contenedor | Checkov/KICS sobre el `Dockerfile`; Trivy image; Hadolint | Reporte Checkov; reporte Trivy; salida de Hadolint | 5 | Abierta |
 | T-15 | REQ-20 | Secret scanning | gitleaks en pre-commit y en CI; GitHub secret scanning | Reporte de gitleaks; PR de rotación del secreto | 3 | Abierta |
