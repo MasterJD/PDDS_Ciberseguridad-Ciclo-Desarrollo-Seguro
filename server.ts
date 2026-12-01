@@ -704,7 +704,19 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
 
   /* Error Handling */
   app.use(verify.errorHandlingChallenge())
-  app.use(errorhandler())
+  if (process.env.NODE_ENV === 'production') {
+    // Sin trazas ni versiones en produccion: el detalle queda en el log del servidor.
+    app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+      logger.error(`Unhandled error at ${req.method} ${req.path}: ${err.message}`)
+      if (res.headersSent) {
+        next(err)
+        return
+      }
+      res.status(500).send('Internal Server Error')
+    })
+  } else {
+    app.use(errorhandler())
+  }
 }
 
 // Function called first to ensure that all the i18n files are reloaded successfully before other linked operations.
