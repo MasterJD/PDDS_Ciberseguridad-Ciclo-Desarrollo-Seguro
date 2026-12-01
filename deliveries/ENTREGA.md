@@ -1,12 +1,12 @@
 # ENTREGA — Seguimiento del proyecto final SSDLC (OWASP Juice Shop)
 
 > **Documento de seguimiento del equipo.** Se actualiza al cerrar cada fase. Es el único documento de
-> seguimiento versionado; todo lo que se entrega vive en `deliveries/`.
+> seguimiento versionado; `deliveries/` reúne los informes y las capturas, y `security/` contiene los artefactos técnicos.
 >
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
-> **Última actualización:** 30-nov-2026
-> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada (PR #1) · Fase 1 en curso (1 de 4 documentos) · Fase 4 cerrada (PR #2) · Fase 5 cerrada (PR #19) · Fase 6 cerrada (PR #24) · Fase 7 cerrada (PR #25, ruleset y DefectDojo) · Fase 8 siguiente
+> **Última actualización:** 01-dic-2026
+> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada (PR #1) · Fase 1 en curso (1 de 4 documentos) · Fase 4 cerrada (PR #2) · Fase 5 cerrada (PR #19) · Fase 6 cerrada (PR #24) · Fase 7 cerrada (PR #25, ruleset y DefectDojo) · Entregables de la Fase 8 listos · PDF final y defensa pendientes
 
 ---
 
@@ -38,8 +38,9 @@ La base del repositorio quedó preparada como fork “limpio” de Juice Shop:
 - El backend compila sin errores (`tsc --noEmit`) y el frontend compila en modo producción.
 - La aplicación arranca y responde en `http://localhost:3000` (SPA, `/api/Challenges`, `/rest/admin/application-version`).
 
-**Pendiente inmediato:** cerrar la Fase 1 (diseño) usando el DFD del modelo de amenazas como referencia y
-preparar el pipeline mínimo de las Fases 3–4 antes del 02-dic.
+**Fase 8.** El [plan de pentest](../security/pentest-plan.md) documenta 11 casos para una evaluación futura de la instancia propia. La [evaluación final de madurez](../security/madurez/samm-final.md#2-resultado-comparativo) repite las 15 prácticas de la Fase 0 y compara el promedio de **0,20** con el final de **0,87** (+0,67), frente al objetivo inicial de **1,40**. La evaluación usa el corte `4b8270e` de `main` y las evidencias de las fases anteriores.
+
+**Pendiente inmediato:** completar el diseño de la Fase 1 usando el DFD del modelo de amenazas como referencia, integrar los resultados en el documento técnico final y preparar la defensa del 02-dic.
 
 ---
 
@@ -49,7 +50,7 @@ preparar el pipeline mínimo de las Fases 3–4 antes del 02-dic.
 |---|---|---|---|
 | Elección de aplicación | 11-nov-2026 | Equipo, aplicación y fork | Cumplido |
 | Avance | 18-nov-2026 | Madurez inicial, diseño y pipeline con SAST y SCA | En curso |
-| Entrega final | 02-dic-2026 | Repositorio completo + documento técnico PDF (15–25 p.) | No iniciado |
+| Entrega final | 02-dic-2026 | Repositorio completo + documento técnico PDF (15–25 p.) | En curso (diseño y PDF pendientes) |
 
 ---
 
@@ -67,7 +68,7 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/`, `security/iac/` | Completada | PR #19 fusionado (`d0fb7cc`) con `iac` en verde; imagen distroless de 536 MB que arranca; Trivy config y Checkov en 0 con 8 omisiones justificadas | 17001625 (revisor 17001969) | 30-nov-2026 |
 | 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/`, `scripts/dast.mjs`, `security/dast/`, job `dast` | Completada | ZAP 2.17.1 por digest en red aislada; baseline, full, API y autenticado (JWT de usuario desechable, prueba positiva y negativa); gate G6-1 a G6-5 con pruebas negativas; job `dast` en verde en el PR #24 (3m 45s); 5 hallazgos verdaderos (SQLi y redirección abierta aceptadas por EX-15 y EX-19 con alcance; CORS, CSP y traza de errores a la Fase 7) y 2 falsos positivos; capturas `dast_01` a `dast_03` | 17001625 (revisor 17001969) | 30-nov-2026 |
 | 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `security/politica-de-bloqueo.md`, `deliveries/evidence/` | Completada | PR #25 fusionado (`422a0d2`) con aprobación de LilyAguilar y 7 checks; ruleset activo sin bypass; C1–C5 en `main`; DefectDojo con 137 hallazgos (64 aceptados) y 3 capturas; `guardrails_01`, `guardrails_02` y `merge_blocked_review_required` | 17001625 (revisor 17001969) | 30-nov-2026 |
-| 8 · Pentest y madurez | Plan + comparación antes/después | `security/pentest-plan.md`, `samm-final.md` | No iniciada | — | — | — |
+| 8 · Pentest y madurez | Plan + comparación antes/después | [Plan de pentest](../security/pentest-plan.md), [evaluación SAMM final](../security/madurez/samm-final.md) | Entregables listos | 11 casos previstos trazados a amenazas, WSTG v4.2 y requisitos ASVS. 15 prácticas reevaluadas con evidencia. Promedio de 0,20 a 0,87 (+0,67) | Equipo | 01-dic-2026 |
 
 ---
 
@@ -190,6 +191,8 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 6 | 30-nov | `.github/workflows/devsecops.yml` (job `dast`) | Construye la imagen, levanta el compose con `--wait`, ejecuta `node scripts/dast.mjs ci` y sube `dast-reportes` | Mismo comando en local: exit 0. **Aún no ejecutado en GitHub** |
 | 6 | 30-nov | `scripts/check-semgrep-exceptions.mjs` | Valida también `.zap/rules.tsv` (G6-5) | 25 supresiones, 10 ignorados de Trivy y 3 reglas ZAP ignoradas; exit 0 |
 | 6 | 30-nov | `security/dast/hallazgos-dast.md` y `security/dast/reportes/` | Configuración, gates, resultados por escaneo, análisis DAST-01 a DAST-05 y FP-1/FP-2; 10 reportes HTML y JSON | 5 VP (SQLi, redirección abierta, CORS, CSP, traza de errores) y 2 FP (IP de ejemplo, `sid` de socket.io) |
+| 8 | 01-dic | [security/pentest-plan.md](../security/pentest-plan.md) | Alcance, reglas de enfrentamiento, metodología WSTG, 11 casos, cronograma y plantilla de reporte | Casos trazados a la Fase 2, pendientes de ejecución |
+| 8 | 01-dic | [security/madurez/samm-final.md](../security/madurez/samm-final.md) | Comparación de las 15 prácticas con los criterios de la Fase 0 | 5 prácticas en nivel 0, 7 en nivel 1 y 3 en nivel 2. Evidencia enlazada por práctica |
 
 ---
 
@@ -331,6 +334,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 |---|---|---|---|
 | Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md` | `deliveries/ENTREGA.md`, `README.md`, limpieza de base | Pendiente de revisión |
 | Asistente de IA (Claude Code) | Fase 6: runner y gate de ZAP, planes del Automation Framework, job `dast`, red aislada, corrección del compose, ejecución de los escaneos y redacción de `hallazgos-dast.md`. Fase 4: lockfiles, SBOM, Trivy, VEX, Dependabot, Dependency-Track (configuración por API y capturas) e `informe-sca.md`. Fase 3: captura de CodeQL en VS Code, reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `scripts/dast.mjs`, `.zap/`, `infra/docker-compose.yml`, `security/sast/`, `security/dast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
+| Asistente de IA (Codex) | Fase 8: contraste de guía y enunciado, redacción del plan de pentest y la evaluación SAMM, comprobación de enlaces, trazabilidad y cálculos, y actualización del seguimiento | [Plan de pentest](../security/pentest-plan.md), [evaluación SAMM final](../security/madurez/samm-final.md), `deliveries/ENTREGA.md` | Pendiente de revisión por el equipo |
 
 > Completar con cualquier otra herramienta usada (Copilot, ChatGPT, etc.). El equipo debe poder explicar
 > cada diagrama, requisito y amenaza sin depender del asistente.
@@ -355,7 +359,8 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 7d. Fase 6 (DAST): escaneos, gate y análisis hechos (`security/dast/hallazgos-dast.md`). Falta abrir el PR para ver
     el job `dast` en verde y tomar las capturas `dast_01` (run del job), `dast_02` (reporte HTML autenticado) y
     `dast_03` (prueba negativa del gate o del plan sin token).
-8. Preparar el documento técnico PDF (15-25 p.) y el ensayo de defensa.
+8. ~~Preparar los entregables de la Fase 8~~ Listos: [plan de pentest](../security/pentest-plan.md) y [comparación SAMM](../security/madurez/samm-final.md).
+9. Preparar el documento técnico PDF (15–25 p.), incorporar el plan de pentest en la sección 8 y la evaluación SAMM en la sección 9, y ensayar la defensa.
 
 ---
 
@@ -368,20 +373,21 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 | Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | Secretos, SAST, SCA e IaC en verde; DAST implementado, pendiente del primer run |
 | Guardrails y política | 2 | `security/politica-de-bloqueo.md` (Fase 7) | Completada (ruleset, aprobación y checks capturados) |
 | Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | Completada (5 correcciones en el PR #25; DefectDojo con 137 hallazgos) |
-| Plan de pentest y madurez | 2 | `security/pentest-plan.md` + `samm-final.md` (Fase 8) | Pendiente |
+| Plan de pentest y madurez | 2 | [Plan basado en el modelo de amenazas](../security/pentest-plan.md#4-casos-prioritarios) y [comparación de madurez antes y después](../security/madurez/samm-final.md#2-resultado-comparativo) | Entregables listos. Integración en el PDF pendiente |
 | Defensa oral | 2 | Demo y explicación | Pendiente |
 
 ---
 
 ## 12. Entregables (`deliveries/`)
 
-Todo lo que se entrega al docente se versiona en `deliveries/`. La carpeta `context/` (material del enunciado
-y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
+Los informes y las capturas se versionan en `deliveries/`. Los entregables técnicos de la Fase 8 se encuentran en `security/` y se enlazan en esta tabla. La carpeta `context/` (material del enunciado y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
 
 | Archivo | Contenido | Estado |
 |---|---|---|
 | `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | Listo |
 | `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: `sast_01` a `sast_05`; Fase 4: `sca_01` a `sca_03`; Fase 6: `dast_01` a `dast_03`; Fase 7: `defectdojo_01` a `defectdojo_03`, `guardrails_01`, `guardrails_02` y `merge_blocked_review_required`) | Listo |
+| [Plan de pentest](../security/pentest-plan.md) | Plan de seis secciones con 11 casos y criterios de aceptación | Listo |
+| [Evaluación SAMM final](../security/madurez/samm-final.md) | Comparación de 15 prácticas y enlaces a evidencias existentes | Listo |
 | `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | Pendiente |
 | `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | Pendiente |
 
