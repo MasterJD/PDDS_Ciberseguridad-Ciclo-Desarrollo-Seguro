@@ -66,7 +66,7 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 | 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/`, `.trivyignore.yaml`, `.github/dependabot.yml`, job `sca` | Completada | Lockfiles versionados; SBOM Syft (540 + 540 componentes); Trivy 57 vulnerabilidades, 26 avisos altos o críticos: 17 VEX y 9 excepciones; gate en 0; Dependency-Track con política G4-2 (9 violaciones, todas EX); EX-26 a EX-28 aprobadas; PR #2 fusionado con `sca` en verde; Dependabot activo (51 alertas, 16 PR) | 17001969 (revisor 17001625) | 29-nov-2026 |
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/`, `security/iac/` | Completada | PR #19 fusionado (`d0fb7cc`) con `iac` en verde; imagen distroless de 536 MB que arranca; Trivy config y Checkov en 0 con 8 omisiones justificadas | 17001625 (revisor 17001969) | 30-nov-2026 |
 | 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/`, `scripts/dast.mjs`, `security/dast/`, job `dast` | Completada | ZAP 2.17.1 por digest en red aislada; baseline, full, API y autenticado (JWT de usuario desechable, prueba positiva y negativa); gate G6-1 a G6-5 con pruebas negativas; job `dast` en verde en el PR #24 (3m 45s); 5 hallazgos verdaderos (SQLi y redirección abierta aceptadas por EX-15 y EX-19 con alcance; CORS, CSP y traza de errores a la Fase 7) y 2 falsos positivos; capturas `dast_01` a `dast_03` | 17001625 (revisor 17001969) | 30-nov-2026 |
-| 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `security/politica-de-bloqueo.md`, `deliveries/evidence/` | Completada | PR #25 fusionado (`422a0d2`) con aprobación de LilyAguilar y 7 checks; ruleset activo sin bypass; C1–C5 en `main`; DefectDojo con 137 hallazgos (64 aceptados) y 3 capturas; `guardrails_01` y `guardrails_02` | 17001625 (revisor 17001969) | 30-nov-2026 |
+| 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `security/politica-de-bloqueo.md`, `deliveries/evidence/` | Completada | PR #25 fusionado (`422a0d2`) con aprobación de LilyAguilar y 7 checks; ruleset activo sin bypass; C1–C5 en `main`; DefectDojo con 137 hallazgos (64 aceptados) y 3 capturas; `guardrails_01`, `guardrails_02` y `merge_blocked_review_required` | 17001625 (revisor 17001969) | 30-nov-2026 |
 | 8 · Pentest y madurez | Plan + comparación antes/después | `security/pentest-plan.md`, `samm-final.md` | No iniciada | — | — | — |
 
 ---
@@ -182,6 +182,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 7 | 30-nov | `deliveries/evidence/guardrails_01-ruleset.png` | Ruleset `main` activo, sin bypass, aplicado a una rama | Regla de protección vigente |
 | 7 | 30-nov | `deliveries/evidence/guardrails_02-aprobacion.png` | Aprobación de LilyAguilar, merge `422a0d2` y 7 checks en verde | Revisión obligatoria y checks requeridos |
 | 7 | 30-nov | `deliveries/evidence/defectdojo_03-mitigado.png` | Hallazgo de CORS en `Inactive, Mitigated` tras reimportar el SARIF | Cierra el ciclo corrección → reimportación → cierre |
+| 7 | 30-nov | `deliveries/evidence/merge_blocked_review_required.png` | PR con los 7 checks en verde y **"Merging is blocked: at least 1 approving review is required"** | Prueba del gate: sin aprobación no hay merge |
 | 4 | 30-nov | `.github/dependabot.yml` | `lodash` y `moment` añadidos al `ignore`; PR #20 y #21 cerrados (tocaban EX-27 y EX-26, gate `sca` en rojo), #13 y #14 cerrados por duplicados | Las copias de primer nivel ya están en la última versión; las anidadas tienen VEX |
 | 5/6 | 30-nov | `infra/docker-compose.yml` | Volúmenes `juice-frontend` y `juice-i18n`; red interna `juice-shop-dast` para ZAP | Con `read_only` el contenedor moría con `EROFS`; ahora arranca sano en 6 s. Desde la red interna, ZAP alcanza la app y no sale a Internet |
 | 6 | 30-nov | `scripts/dast.mjs` | Runner de ZAP para macOS, Windows y Linux; usuario desechable y verificación 401/200 del token; gate G6-1 a G6-3 con alcance por URL | Pruebas negativas: Media sin decisión, Alta fuera de alcance y host ajeno devuelven 1 |
@@ -380,7 +381,7 @@ y notas de trabajo) queda excluida del repositorio mediante `.gitignore`.
 | Archivo | Contenido | Estado |
 |---|---|---|
 | `ENTREGA.md` | Este documento: hitos, fases, decisiones, deuda y verificaciones | Listo |
-| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: `sast_01` a `sast_05`; Fase 4: `sca_01` a `sca_03`; Fase 6: `dast_01` a `dast_03`; Fase 7: `defectdojo_01` a `defectdojo_03`, `guardrails_01` y `guardrails_02`) | Listo |
+| `evidence/` | Capturas de evidencia (Fase 0: protección de rama y Actions; Fase 2: DFD y reporte de Threat Dragon; Fase 3: `sast_01` a `sast_05`; Fase 4: `sca_01` a `sca_03`; Fase 6: `dast_01` a `dast_03`; Fase 7: `defectdojo_01` a `defectdojo_03`, `guardrails_01`, `guardrails_02` y `merge_blocked_review_required`) | Listo |
 | `avance-2026-11-18.pdf` | Informe de avance: madurez inicial, diseño y pipeline con SAST + SCA | Pendiente |
 | `entrega-final-2026-12-02.pdf` | Documento técnico final (15–25 p.) | Pendiente |
 
