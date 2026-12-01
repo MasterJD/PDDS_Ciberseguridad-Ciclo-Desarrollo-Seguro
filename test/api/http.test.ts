@@ -31,6 +31,12 @@ void describe('HTTP', () => {
     assert.equal(res.headers['access-control-allow-origin'], 'http://localhost:4200')
   })
 
+  void it('response sets a restrictive referrer policy', async () => {
+    const res = await request(app).get('/')
+    assert.equal(res.status, 200)
+    assert.equal(res.headers['referrer-policy'], 'no-referrer')
+  })
+
   void it('response must contain sameorigin frameguard header', async () => {
     const res = await request(app).get('/')
     assert.equal(res.status, 200)
