@@ -18,10 +18,17 @@ before(async () => {
 }, { timeout: 60000 })
 
 void describe('HTTP', () => {
-  void it('response must contain CORS header allowing all origins', async () => {
-    const res = await request(app).get('/')
+  void it('response does not allow arbitrary origins via CORS', async () => {
+    const res = await request(app).get('/').set('Origin', 'https://evil.example')
     assert.equal(res.status, 200)
-    assert.equal(res.headers['access-control-allow-origin'], '*')
+    assert.notEqual(res.headers['access-control-allow-origin'], '*')
+    assert.notEqual(res.headers['access-control-allow-origin'], 'https://evil.example')
+  })
+
+  void it('response allows the configured frontend origin', async () => {
+    const res = await request(app).get('/').set('Origin', 'http://localhost:4200')
+    assert.equal(res.status, 200)
+    assert.equal(res.headers['access-control-allow-origin'], 'http://localhost:4200')
   })
 
   void it('response must contain sameorigin frameguard header', async () => {

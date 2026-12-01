@@ -179,11 +179,13 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   /* Compression for all requests */
   app.use(compression())
 
-  /* Bludgeon solution for possible CORS problems: Allow everything! */
-  // nosemgrep: jsshop-cors-allow-all -- EX-21
-  app.options('*', cors())
-  // nosemgrep: jsshop-cors-allow-all -- EX-21
-  app.use(cors())
+  /* CORS restringido: solo los origenes declarados en CORS_ALLOWED_ORIGINS. */
+  const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? 'http://localhost:4200,http://127.0.0.1:4200')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0)
+  app.options('*', cors({ origin: allowedOrigins }))
+  app.use(cors({ origin: allowedOrigins }))
 
   /* Security middleware */
   app.use(helmet.noSniff())
