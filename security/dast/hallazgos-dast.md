@@ -211,12 +211,14 @@ propuesta para la Fase 7: comparar origen y ruta exactos con `new URL(to)` en lu
 | Clasificación | **Verdadero positivo** |
 | Amenaza / requisito | REQ-40 (ASVS V14.5.3) |
 | Causa | `server.ts:184-186`, `cors()` sin opciones |
-| Decisión | **EX-21 temporal** hasta el 15-dic-2026; corrección en la Fase 7 limitando origen y métodos |
+| Decisión | **EX-21 retirada**; corregido en la Fase 7 (C2): origen permitido desde `CORS_ALLOWED_ORIGINS` |
 
 El impacto real es menor de lo que sugiere la alerta: el JWT viaja en la cabecera `Authorization`, no en una
 cookie, y `*` impide que el navegador envíe credenciales. Una página ajena no puede leer respuestas autenticadas
 sin robar antes el token. Por eso no es Alto; sigue siendo un fallo de configuración que amplía el daño de un XSS
-(T-07) y la Fase 7 lo corrige.
+(T-07). **Corregido en la Fase 7 (C2):** la aplicación solo responde con CORS a los orígenes declarados en
+`CORS_ALLOWED_ORIGINS` (por defecto el frontend de desarrollo); la regla de Semgrep y la excepción EX-21 se
+retiraron.
 
 ### DAST-04 — Sin Content Security Policy
 
@@ -244,16 +246,17 @@ aplicación antes de fusionar.
 | Clasificación | **Verdadero positivo** |
 | Amenaza / requisito | T-08 · REQ-22 (ASVS V7.4.1), REQ-38 (V14.3.1) |
 | Causa | `server.ts:707` registra `errorhandler()` sin condición |
-| Decisión | **Corrección en la Fase 7** y revisión de EX-06 |
+| Decisión | **Corregido en la Fase 7 (C1):** `errorhandler()` solo se monta fuera de producción; el 500 de producción es genérico |
 
-Se sube de nivel porque **contradice una excepción vigente**. El control compensatorio de EX-06 dice que
-"`errorhandler` se desactiva en el despliegue de producción". La imagen de la Fase 5 corre con
-`NODE_ENV=production` y el handler sigue devolviendo la traza con rutas internas. El control declarado no
-existe. La corrección es registrar `errorhandler()` solo fuera de producción. Hasta entonces, EX-06 debe
-reformular su control; el revisor tiene que firmar el cambio.
+Se sube de nivel porque **contradecía una excepción vigente**. El control compensatorio de EX-06 decía que
+"`errorhandler` se desactiva en el despliegue de producción" y no era cierto: la imagen corría con
+`NODE_ENV=production` y el handler seguía devolviendo la traza con rutas internas. **Corregido en C1:** en
+producción se registra un manejador propio que devuelve `500 Internal Server Error` y deja el detalle en el log;
+`errorhandler` queda solo para desarrollo y pruebas. EX-06 se reformuló para cubrir únicamente `/metrics` y el
+comportamiento en desarrollo.
 
-Los 22 errores 500 del API scan (100000) tienen la misma causa: ZAP envía cuerpos malformados a
-`/b2b/v2/orders` y el parser JSON falla antes de llegar a la ruta.
+Los 22 errores 500 del API scan (100000) tenían la misma causa: ZAP envía cuerpos malformados a
+`/b2b/v2/orders` y el parser JSON falla antes de llegar a la ruta. Con C1 la respuesta ya no incluye traza.
 
 ### 4.2 Falsos positivos descartados
 
@@ -332,8 +335,8 @@ en cada PR, así que una regresión de este tipo ya no pasaría sin verse.
 - [x] Full scan local ejecutado y reporte versionado.
 - [x] API scan sobre `swagger.yml` ejecutado (autenticado).
 - [x] Escaneo autenticado con JWT y evidencia de que la sesión se usó (prueba positiva y negativa).
-- [x] Job `dast` en el workflow; probado en local con el mismo comando (`node scripts/dast.mjs ci`, exit 0).
-- [ ] Job `dast` en verde en GitHub (requiere el PR).
+- [x] Job `dast` en verde en GitHub: run del PR #24 con `dast (zap baseline + autenticado)` en 3m 45s.
 - [x] 5 hallazgos analizados con clasificación y decisión.
-- [ ] Capturas en `deliveries/evidence/` (`dast_01` a `dast_03`).
+- [x] Capturas `dast_01-devsecops_dast.png` (run en verde) y `dast_02-zap-autenticado.png` (reporte de ZAP).
+- [ ] Captura de la prueba negativa (`dast_03`): el plan sin token falla con 7 avisos y código 2. Requiere ejecutar `.zap/plan-ci.yaml` sin `ZAP_AUTH_HEADER_VALUE` y capturar la consola; el resultado ya está documentado en §1.2.
 - [x] `ENTREGA.md` actualizado.
