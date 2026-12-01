@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>DAST sin token</title>
+<style>body{background:#0d1117;color:#c9d1d9;font:13px/1.45 Consolas,monospace;padding:24px}
+h1{font:600 16px/1.4 Segoe UI,sans-serif;color:#e6edf3;margin:0 0 4px}
+p{font:12px/1.4 Segoe UI,sans-serif;color:#8b949e;margin:0 0 16px}
+pre{white-space:pre-wrap;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px}
+.p{color:#7ee787}.r{color:#ff7b72}</style></head><body>
+<h1>.zap/plan-ci.yaml ejecutado sin ZAP_AUTH_HEADER_VALUE</h1>
+<p>Instancia propia en http://juice-shop:3000 · 30-nov-2026 · ZAP 2.17.1 · el requestor exige 200 en rutas protegidas</p>
+<pre>Job passiveScan-config started
+Job passiveScan-config finished, time taken: 00:00:00
+Job requestor started
+Job rutas-autenticadas requesting URL http://juice-shop:3000/rest/user/whoami
+Job rutas-autenticadas requesting URL http://juice-shop:3000/api/Cards
+Difference in response code values for message GET http://juice-shop:3000/api/Cards Expected : 200 Received : 401
+Job rutas-autenticadas requesting URL http://juice-shop:3000/api/Addresss
+Difference in response code values for message GET http://juice-shop:3000/api/Addresss Expected : 200 Received : 401
+Job rutas-autenticadas requesting URL http://juice-shop:3000/rest/wallet/balance
+Difference in response code values for message GET http://juice-shop:3000/rest/wallet/balance Expected : 200 Received : 401
+Job rutas-autenticadas requesting URL http://juice-shop:3000/rest/order-history
+Difference in response code values for message GET http://juice-shop:3000/rest/order-history Expected : 200 Received : 500
+Variable DAST_BID used but not specified
+Job rutas-autenticadas has invalid URL http://juice-shop:3000/rest/basket/${DAST_BID} for request : org.apache.commons.httpclient.URIException: escaped absolute path not valid
+Job requestor finished, time taken: 00:00:00
+Automation plan warnings:
+	Difference in response code values for message GET http://juice-shop:3000/api/Cards Expected : 200 Received : 401
+	Difference in response code values for message GET http://juice-shop:3000/api/Addresss Expected : 200 Received : 401
+	Difference in response code values for message GET http://juice-shop:3000/rest/wallet/balance Expected : 200 Received : 401
+	Difference in response code values for message GET http://juice-shop:3000/rest/order-history Expected : 200 Received : 500
+	Variable DAST_BID used but not specified
+	Job rutas-autenticadas has invalid URL http://juice-shop:3000/rest/basket/${DAST_BID} for request : org.apache.commons.httpclient.URIException: escaped absolute path not valid
+
+<span class="r">exit code: 2</span></pre></body></html>

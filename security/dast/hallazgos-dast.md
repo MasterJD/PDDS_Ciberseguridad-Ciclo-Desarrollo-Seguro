@@ -337,6 +337,5 @@ en cada PR, así que una regresión de este tipo ya no pasaría sin verse.
 - [x] Escaneo autenticado con JWT y evidencia de que la sesión se usó (prueba positiva y negativa).
 - [x] Job `dast` en verde en GitHub: run del PR #24 con `dast (zap baseline + autenticado)` en 3m 45s.
 - [x] 5 hallazgos analizados con clasificación y decisión.
-- [x] Capturas `dast_01-devsecops_dast.png` (run en verde) y `dast_02-zap-autenticado.png` (reporte de ZAP).
-- [ ] Captura de la prueba negativa (`dast_03`): el plan sin token falla con 7 avisos y código 2. Requiere ejecutar `.zap/plan-ci.yaml` sin `ZAP_AUTH_HEADER_VALUE` y capturar la consola; el resultado ya está documentado en §1.2.
+- [x] Capturas `dast_01-devsecops_dast.png` (run en verde), `dast_02-zap-autenticado.png` (reporte de ZAP) y `dast_03-plan_sin_token.png` (prueba negativa: exit 2).
 - [x] `ENTREGA.md` actualizado.
