@@ -41,6 +41,7 @@ Esta copia es un **fork depurado** de Juice Shop, preparado como línea base del
 | [`.semgrep/rules/juice-shop.yml`](.semgrep/rules/juice-shop.yml) | Reglas propias de Semgrep ligadas al modelo de amenazas (Fase 3) |
 | [`security/sbom/informe-sca.md`](security/sbom/informe-sca.md) | SBOM CycloneDX, escaneo de dependencias con Trivy, priorización CVSS/EPSS/KEV y VEX (Fase 4) |
 | [`security/iac/informe-iac.md`](security/iac/informe-iac.md) | Imagen endurecida e IaC con escaneos antes y después (Fase 5) |
+| [`security/politica-de-bloqueo.md`](security/politica-de-bloqueo.md) | Qué bloquea y qué avisa en cada herramienta, SLA, protección de rama y gestión de hallazgos (Fase 7) |
 | [`security/vex/`](security/vex/) | Declaraciones OpenVEX de las vulnerabilidades no explotables (Fase 4) |
 | [`.github/dependabot.yml`](.github/dependabot.yml) | Actualizaciones automáticas de dependencias npm y GitHub Actions (Fase 4) |
 | [`AGENTS.md`](AGENTS.md) | Convenciones del repositorio y reglas para asistentes de IA |

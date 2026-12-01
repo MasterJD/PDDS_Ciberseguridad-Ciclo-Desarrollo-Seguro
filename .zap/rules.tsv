@@ -5,10 +5,10 @@
 40018	IGNORE	EX-15: SQLi de la busqueda, mecanica de los retos UNION y esquema (DAST-01)	/rest/products/search
 20019	IGNORE	EX-19: redireccion abierta por allowlist con includes, mecanica del reto (DAST-02)	/redirect\?
 10028	IGNORE	EX-19: redireccion a un destino de la allowlist, comportamiento del reto (DAST-02)	/redirect\?
-10098	WARN	CORS abierto: EX-21 temporal, correccion en Fase 7 hasta el 15-dic-2026 (DAST-03)
-10038	WARN	Sin CSP: correccion en Fase 7 como mitigacion parcial de EX-02 (DAST-04)
-90022	WARN	Traza de pila de errorhandler con NODE_ENV=production: contradice el control de EX-06, Fase 7 (DAST-05)
-100000	WARN	Errores 500 ante cuerpos malformados en el API scan; misma causa que 90022 (DAST-05)
+# 10098 retirado: CORS restringido por origen en C2 (30-nov-2026)
+10038	WARN	Sin CSP: no se corrige en esta fase porque romperia los scripts en linea de los retos; se mitiga con SAST y EX-02 (DAST-04)
+# 90022 retirado: error generico en produccion en C1 (30-nov-2026)
+100000	WARN	Errores 500 genericos del API scan; tras C1 no incluyen traza (DAST-05)
 2	WARN	Falso positivo: 192.168.99.100 es una redireccion OAuth de ejemplo en config/default.yml (FP-1)
 3	WARN	Falso positivo: sid de transporte de socket.io, no autentica; la sesion es el JWT en cabecera (FP-2)
 10020	WARN	Solo en respuestas de sondeo de socket.io, que no son HTML enmarcable; el resto lleva X-Frame-Options (FP-2)

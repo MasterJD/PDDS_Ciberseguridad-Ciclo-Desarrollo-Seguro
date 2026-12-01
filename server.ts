@@ -179,15 +179,22 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   /* Compression for all requests */
   app.use(compression())
 
-  /* Bludgeon solution for possible CORS problems: Allow everything! */
-  // nosemgrep: jsshop-cors-allow-all -- EX-21
-  app.options('*', cors())
-  // nosemgrep: jsshop-cors-allow-all -- EX-21
-  app.use(cors())
+  /* CORS restringido: solo los origenes declarados en CORS_ALLOWED_ORIGINS. */
+  const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? 'http://localhost:4200,http://127.0.0.1:4200')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0)
+  app.options('*', cors({ origin: allowedOrigins }))
+  app.use(cors({ origin: allowedOrigins }))
 
   /* Security middleware */
   app.use(helmet.noSniff())
   app.use(helmet.frameguard())
+  app.use(helmet.referrerPolicy({ policy: 'no-referrer' }))
+  app.use(helmet.permittedCrossDomainPolicies())
+  if (process.env.NODE_ENV === 'production') {
+    app.use(helmet.hsts({ maxAge: 15552000, includeSubDomains: true }))
+  }
   // app.use(helmet.xssFilter()); // = no protection from persisted XSS via RESTful API
   app.disable('x-powered-by')
   app.use(featurePolicy({
@@ -617,7 +624,15 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   }
 
   /* Custom Restful API */
-  app.post('/rest/user/login', login())
+  app.post('/rest/user/login',
+    rateLimit({
+      windowMs: 5 * 60 * 1000,
+      max: 100,
+      standardHeaders: true,
+      legacyHeaders: false,
+      validate: false
+    }),
+    login())
   app.get('/rest/user/change-password', utils.asyncHandler(changePassword()))
   app.post('/rest/user/reset-password', utils.asyncHandler(resetPassword()))
   app.get('/rest/user/security-question', utils.asyncHandler(securityQuestion()))
@@ -704,7 +719,19 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
 
   /* Error Handling */
   app.use(verify.errorHandlingChallenge())
-  app.use(errorhandler())
+  if (process.env.NODE_ENV === 'production') {
+    // Sin trazas ni versiones en produccion: el detalle queda en el log del servidor.
+    app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+      logger.error(`Unhandled error at ${req.method} ${req.path}: ${err.message}`)
+      if (res.headersSent) {
+        next(err)
+        return
+      }
+      res.status(500).send('Internal Server Error')
+    })
+  } else {
+    app.use(errorhandler())
+  }
 }
 
 // Function called first to ensure that all the i18n files are reloaded successfully before other linked operations.
