@@ -248,7 +248,7 @@ jobs:
       # Gate G4-1: el SBOM CycloneDX se genera y no esta vacio.
       - name: Generar SBOM CycloneDX
         run: |
-          ./syft scan dir:. --exclude './frontend/**' --exclude './test/**' --exclude './cypress/**' \
+          ./syft scan dir:. --exclude './frontend/**' --exclude './test/**' --exclude './cypress/**' --exclude './syft' --exclude './trivy' --exclude './syft.tar.gz' --exclude './trivy.tar.gz'\
             -o cyclonedx-json=reports/sbom/backend.cdx.json -q
           ./syft scan dir:frontend -o cyclonedx-json=reports/sbom/frontend.cdx.json -q
           for f in backend frontend; do
