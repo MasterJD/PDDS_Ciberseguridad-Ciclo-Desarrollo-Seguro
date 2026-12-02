@@ -173,12 +173,12 @@ en las fases de implementación.
 
 ---
 
-## 6. Checklist de aceptación — Fase 1 (parcial)
+## 6. Checklist de aceptación — Fase 1
 
 - [x] Catálogo de 40 requisitos con ID oficial, nivel, módulo y verificación.
 - [x] Estado inicial por requisito con evidencia en el código.
 - [x] Mapeo a las amenazas de la Fase 2.
-- [ ] `arquitectura.md` con diagramas de componentes y despliegue.
-- [ ] `dfd.md` con el DFD y los cuatro límites de confianza (reutiliza `amenazas.md` §3.3).
-- [ ] `clasificacion-datos.md` con sensibilidad, ubicación y retención.
-- [ ] Revisión cruzada del equipo y enlace desde `deliveries/ENTREGA.md`.
+- [x] [`arquitectura.md`](./arquitectura.md) con diagramas de componentes y despliegue (01-dic).
+- [x] [`dfd.md`](./dfd.md) con el DFD y los cuatro límites de confianza, validado contra el JSON del modelo (01-dic).
+- [x] [`clasificacion-datos.md`](./clasificacion-datos.md) con sensibilidad, ubicación y retención (01-dic).
+- [x] Enlace desde `deliveries/ENTREGA.md` y `README.md`. La revisión cruzada la hace el revisor en el PR.

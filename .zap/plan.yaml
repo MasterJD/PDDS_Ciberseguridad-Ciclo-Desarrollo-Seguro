@@ -52,3 +52,8 @@ jobs:
       template: traditional-html
       reportDir: /zap/wrk
       reportFile: autenticado-ci.html
+  - type: report
+    parameters:
+      template: traditional-xml
+      reportDir: /zap/wrk
+      reportFile: autenticado-ci.xml

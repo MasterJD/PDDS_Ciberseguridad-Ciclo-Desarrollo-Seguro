@@ -14,7 +14,7 @@
 | Imagen endurecida | `infra/Dockerfile` | Multietapa; build dentro de la imagen; distroless por digest; usuario 65532; healthcheck |
 | Ejecución local endurecida | `infra/docker-compose.yml` | Solo lectura, sin capacidades, sin privilegios nuevos, límites y puerto en loopback |
 | Infraestructura de despliegue | `infra/terraform/` | Host sin IP pública con IMDSv2 y EBS cifrado; SG restringido; rol IAM; KMS; buckets cifrados |
-| Job de pipeline | `.github/workflows/devsecops.yml` (`iac`) | Trivy config y Checkov en cada PR y push a `main` |
+| Jobs de pipeline | `.github/workflows/devsecops.yml` (`build` e `iac`) | `build` construye la imagen una vez; `iac` ejecuta Trivy config, Checkov y Trivy image sobre esa imagen en cada PR y push a `main` |
 | Reportes | `security/iac/reportes/` | Salidas crudas de los escaneos antes y después |
 
 **Herramientas y versiones fijas**
@@ -33,10 +33,11 @@
 |---|---|---|---|
 | G5-1 | `iac` | Hallazgo HIGH o CRITICAL en Dockerfile, compose o Terraform | `trivy config --exit-code 1 --severity HIGH,CRITICAL` |
 | G5-2 | `iac` | Cualquier fallo de Checkov en Terraform o Dockerfile | `checkov -d infra --framework terraform dockerfile` (sale 1) |
-| G5-3 | manual | Imagen con vulnerabilidades altas o críticas sin analizar | `trivy image` documentado en §5 |
+| G5-3 | `iac` | En la imagen construida por `build`: HIGH o CRITICAL de la aplicación sin VEX ni `EX-nn`, o HIGH o CRITICAL del sistema con parche publicado | `trivy image --input imagen.tar --pkg-types library` y `--pkg-types os --ignore-unfixed`, ambos con `--exit-code 1` |
 
-El escaneo de la imagen no está en el pipeline porque exige construirla en cada ejecución (varios minutos y
-~1 GB de contexto). Se ejecuta antes de la entrega y se documenta aquí.
+Hasta el 30-nov el escaneo de la imagen era manual (G5-3 documentado en §5). El 01-dic se incorporó al pipeline:
+el job `build` construye la imagen y la pasa como artefacto a `iac`, que la escanea, y a `dast`, que la ejecuta. Así
+la imagen analizada es la misma que se prueba. El detalle está en §5.1.
 
 ---
 
@@ -119,6 +120,24 @@ con Dependabot y se revisarán al actualizar el digest de la imagen. El secreto 
 que sostiene el reto de JWT firmado: está documentado como T-02 y su retirada es una de las correcciones de la
 Fase 7 (EX-13).
 
+### 5.1 Escaneo de la imagen en el pipeline (01-dic-2026)
+
+Se reprodujo en local el paso "Trivy imagen" del job `iac` con el mismo comando, la misma versión de Trivy (0.76.2) y
+la imagen construida desde `infra/Dockerfile` para `linux/amd64` (corte `3df2bdd`, con `ws` 8.23.0 de D-40).
+
+| Medida | Valor |
+|---|---:|
+| Vulnerabilidades en bruto | 111 (57 del sistema y 54 de la aplicación) |
+| Altas o críticas de la aplicación | 28, todas cubiertas por los VEX de `security/vex/` y por EX-26 a EX-28 |
+| Altas o críticas del sistema con parche | 0 |
+| Altas del sistema sin parche (`fix_deferred`) | 2, `CVE-2026-107494` y `CVE-2026-124709` en `libssl3t64` |
+| Vulnerabilidades en el reporte tras aplicar VEX y excepciones | 75 (57 del sistema y 18 medias o bajas de la aplicación) |
+| Resultado del gate G5-3 | **Código 0** en ambas comprobaciones |
+
+**Prueba negativa.** El mismo comando sin los argumentos `--vex` devuelve **código 1** con 16 avisos altos o
+críticos (los de `tar`, `crypto-js`, `lodash` y `moment`). El gate responde a las decisiones registradas y no a un
+filtro amplio.
+
 **Prueba de arranque.** El contenedor se levantó con `docker run -p 127.0.0.1:3001:3000 juice-shop:ssdlc` y
 `GET /rest/admin/application-version` respondió `200 {"version":"20.4.0-SNAPSHOT"}`. En el arranque aparecen
 avisos de que no encuentra `server.ts`, `routes`, `lib`, `models` y `frontend/src/app`: son del cargador de
@@ -171,9 +190,13 @@ Están en el código con su motivo y no ocultan un hallazgo: son decisiones de a
 trivy config infra/
 checkov -d infra --framework terraform dockerfile
 
-# Imagen
+# Imagen (mismos comandos que el job iac; en bash)
 docker build -f infra/Dockerfile -t juice-shop:ssdlc .
-trivy image juice-shop:ssdlc
+docker save juice-shop:ssdlc -o imagen.tar
+VEX_ARGS=(); for f in security/vex/*.openvex.json; do VEX_ARGS+=(--vex "$f"); done
+trivy image --input imagen.tar --scanners vuln --pkg-types library --severity HIGH,CRITICAL \
+  --ignorefile .trivyignore.yaml "${VEX_ARGS[@]}" --exit-code 1
+trivy image --input imagen.tar --scanners vuln --pkg-types os --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
 
 # Ejecución local endurecida
 docker compose -f infra/docker-compose.yml up -d --build
@@ -194,5 +217,6 @@ despliegue real queda fuera del alcance del curso.
 - [x] Trivy config y Checkov ejecutados antes y después, con reportes versionados.
 - [x] Imagen construida y escaneada con Trivy, con el resultado documentado.
 - [x] Job `iac` en el workflow.
+- [x] Imagen construida en el job `build` y escaneada con Trivy en `iac` en cada PR (G5-3, 01-dic).
 - [x] Omisiones justificadas en el código y en este informe.
 - [x] `ENTREGA.md` actualizado con la fase y las decisiones.

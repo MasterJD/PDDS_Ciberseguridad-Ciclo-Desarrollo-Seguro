@@ -120,7 +120,8 @@ function gate (files) {
   console.log('Gate DAST superado: sin alertas Altas abiertas ni Medias sin decision.')
 }
 
-const report = (name) => ['-r', `${name}.html`, '-J', `${name}.json`]
+// El XML es el formato que importa DefectDojo (scripts/publicar.mjs).
+const report = (name) => ['-r', `${name}.html`, '-J', `${name}.json`, '-x', `${name}.xml`]
 const commands = {
   baseline: () => zap(['zap-baseline.py', '-t', TARGET, '-c', 'config/rules.tsv', '-I', '-m', '2', ...report('baseline')]),
   full: () => zap(['zap-full-scan.py', '-t', TARGET, '-c', 'config/rules.tsv', '-I', '-j', '-m', '5', ...report('full'),
@@ -139,7 +140,7 @@ const commands = {
   },
   ci: async () => {
     commands.baseline()
-    await commands.auth('plan-ci.yaml')
+    await commands.auth('plan.yaml')
     gate([path.join(OUT, 'baseline.json'), path.join(OUT, 'autenticado-ci.json')])
   },
   gate: () => gate(process.argv.slice(3))

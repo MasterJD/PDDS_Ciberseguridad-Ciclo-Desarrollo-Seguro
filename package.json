@@ -206,6 +206,20 @@
     "arm"
   ],
   "heroku-run-build-script": true,
+  "overrides": {
+    "engine.io": {
+      "ws": "8.23.0"
+    },
+    "engine.io-client": {
+      "ws": "8.23.0"
+    },
+    "socket.io-adapter": {
+      "ws": "8.23.0"
+    },
+    "ethers": {
+      "ws": "8.23.0"
+    }
+  },
   "allowScripts": {
     "sqlite3@5.1.7": true,
     "esbuild@0.28.1": true,

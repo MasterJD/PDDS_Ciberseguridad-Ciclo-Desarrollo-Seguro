@@ -14,11 +14,11 @@
 | Runner multiplataforma | `scripts/dast.mjs` | Lanza ZAP en Docker (`baseline`, `full`, `api`, `auth`, `ci`) y aplica el gate (`gate`). Mismo comando en macOS, Windows (PowerShell) y Linux |
 | Reglas y decisiones | `.zap/rules.tsv` | Una fila por alerta encontrada: `IGNORE` con `EX-nn` y alcance, o `WARN` con la decisión |
 | Escaneo autenticado local | `.zap/plan-autenticado.yaml` | Automation Framework: requestor de rutas protegidas, spider clásico y AJAX, pasivo y activo |
-| Escaneo autenticado del CI | `.zap/plan-ci.yaml` | Mismo plan sin AJAX ni activo, para que el job dure poco |
-| Job de pipeline | `.github/workflows/devsecops.yml` (`dast`) | Construye la imagen de la Fase 5, la levanta con el compose y ejecuta baseline + autenticado + gate |
+| Escaneo autenticado del CI | `.zap/plan.yaml` (antes `plan-ci.yaml`; renombrado el 01-dic para seguir la estructura del enunciado) | Mismo plan sin AJAX ni activo, para que el job dure poco |
+| Job de pipeline | `.github/workflows/devsecops.yml` (`dast`) | Carga la imagen que construyó el job `build`, la levanta con el compose (`--no-build`) y ejecuta baseline + autenticado + gate |
 | Red aislada | `infra/docker-compose.yml` (red `juice-shop-dast`, `internal: true`) | ZAP solo alcanza el contenedor de la aplicación; no tiene salida a Internet |
 | Verificador de excepciones | `scripts/check-semgrep-exceptions.mjs` | Todo `IGNORE` de `.zap/rules.tsv` cita una `EX-nn` vigente; todo `WARN` lleva su decisión |
-| Reportes | `security/dast/reportes/` | HTML y JSON de cada escaneo |
+| Reportes | `security/dast/reportes/` | HTML y JSON de cada escaneo. Desde el 01-dic también XML, que es el formato que importa DefectDojo en el job `publicacion` |
 
 **Herramientas y versiones fijas**
 
@@ -40,6 +40,11 @@ node scripts/dast.mjs ci         # lo mismo que el job: baseline + autenticado p
 node scripts/dast.mjs gate reports/dast/*.json
 docker compose -f infra/docker-compose.yml down -v
 ```
+
+**Verificación del 01-dic.** Con la imagen precompilada (`up -d --no-build --wait`), `node scripts/dast.mjs ci`
+terminó con código 0: baseline y autenticado sin Altas, CSP (10038) como única Media con decisión `WARN` y los
+XML generados. La alerta de CORS (10098) ya no aparece tras C2, y la 90022 solo encuentra el texto genérico
+`500 Internal Server Error`, sin traza, tras C1.
 
 Los reportes se escriben en `reports/dast/` (ignorado por Git); los definitivos se copiaron a
 `security/dast/reportes/`. En Windows los comandos son idénticos desde PowerShell: el script resuelve las rutas
@@ -65,7 +70,7 @@ La sesión se comprueba dos veces:
 2. **Dentro de ZAP**, el `requestor` de los planes pide ocho rutas protegidas con `responseCode: 200` y
    `failOnWarning: true`. Si ZAP no envía el token, el plan falla.
 
-**Prueba negativa.** El mismo `plan-ci.yaml` ejecutado sin `ZAP_AUTH_HEADER_VALUE` devolvió siete avisos
+**Prueba negativa.** El mismo `plan.yaml` ejecutado sin `ZAP_AUTH_HEADER_VALUE` devolvió siete avisos
 `Difference in response code values … Expected : 200` (cinco 401, un 400 y un 500) y código 2; con el token, `Automation
 plan succeeded!` y código 0. Con `failOnWarning` ese aviso corta el plan.
 
@@ -116,7 +121,7 @@ ajenos. Se detuvo el escaneo, se descartaron sus resultados y se añadió la red
 | Escaneo | Comando | Sesión | URL exploradas | Altas | Medias | Bajas | Info |
 |---|---|---|---|---:|---:|---:|---:|
 | Baseline (CI) | `zap-baseline.py -m 2` | No | 16 | 0 | 2 | 0 | 1 |
-| Autenticado (CI) | `plan-ci.yaml` | Sí | 210 (spider) + 8 (requestor) | 0 | 2 | 1 | 1 |
+| Autenticado (CI) | `plan.yaml` | Sí | 210 (spider) + 8 (requestor) | 0 | 2 | 1 | 1 |
 | Autenticado completo | `plan-autenticado.yaml` | Sí | 210 + AJAX 2 min 20 s; activo 5 min | 1 | 2 | 3 | 2 |
 | API | `zap-api-scan.py -f openapi` | Sí | 4 importadas de `swagger.yml` | 0 | 1 | 3 | 1 |
 | Full | `zap-full-scan.py -j`, 2 hilos | No | 110 (spider + AJAX) | 2 | 4 | 4 | 4 |

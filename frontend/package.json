@@ -93,6 +93,12 @@
     "ng2-file-upload": {
       "@angular/core": "$@angular/core",
       "@angular/common": "$@angular/common"
+    },
+    "engine.io-client": {
+      "ws": "8.23.0"
+    },
+    "@ethersproject/providers": {
+      "ws": "8.23.0"
     }
   },
   "allowScripts": {
