@@ -40,7 +40,7 @@
     "@fortawesome/free-regular-svg-icons": "^5.14.0",
     "@fortawesome/free-solid-svg-icons": "^5.14.0",
     "@ngx-translate/core": "^17.0.0",
-    "@ngx-translate/http-loader": "^17.0.0",
+    "@ngx-translate/http-loader": "^18.1.0",
     "@simplewebauthn/browser": "^14.0.0",
     "@wagmi/core": "^0.5.8",
     "angularx-qrcode": "^21.0.5",
