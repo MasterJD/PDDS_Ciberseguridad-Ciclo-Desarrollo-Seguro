@@ -145,25 +145,25 @@ flowchart LR
   end
 
   subgraph TB2["TB2 · Contenedor de aplicación"]
-    SPA["1. SPA Angular"]:::proc
-    API["2. API REST Express"]:::proc
-    AUTH["3. Autenticación y sesión"]:::proc
-    FILES["4. Gestión de archivos"]:::proc
-    DB[("D1. SQLite")]:::store
-    MDB[("D2. MarsDB")]:::store
-    FS[("D3. Archivos")]:::store
+    SPA["1 · SPA Angular"]:::proc
+    API["2 · API REST Express"]:::proc
+    AUTH["3 · Autenticación y sesión"]:::proc
+    FILES["4 · Gestión de archivos"]:::proc
+    DB[("D1 · SQLite")]:::store
+    MDB[("D2 · MarsDB")]:::store
+    FS[("D3 · Archivos")]:::store
   end
 
   subgraph TB3["TB3 · Servicios externos"]
-    LLM["5. LLM API"]:::proc
-    GOOG["6. Google OAuth"]:::oos
-    WEB3["7. RPC Web3"]:::oos
+    LLM["5 · LLM API"]:::proc
+    GOOG["6 · Google OAuth"]:::oos
+    WEB3["7 · RPC Web3"]:::oos
   end
 
   subgraph TB4["TB4 · CI/CD"]
     DEV["Desarrollador"]:::actor
-    CI["8. GitHub Actions"]:::proc
-    GH[("D4. GitHub Secrets")]:::store
+    CI["8 · GitHub Actions"]:::proc
+    GH[("D4 · GitHub Secrets")]:::store
   end
 
   U -->|"F1 HTTP :3000"| SPA
