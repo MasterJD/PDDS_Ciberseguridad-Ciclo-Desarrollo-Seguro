@@ -6,7 +6,7 @@
 > **Guía técnica interna:** `context/guia-implementacion-fases.md` (no se versiona; ver §12).
 >
 > **Última actualización:** 01-dic-2026
-> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada (PR #1) · Fase 1 en curso (1 de 4 documentos) · Fase 4 cerrada (PR #2) · Fase 5 cerrada (PR #19) · Fase 6 cerrada (PR #24) · Fase 7 cerrada (PR #25, ruleset y DefectDojo) · Entregables de la Fase 8 listos · PDF final y defensa pendientes
+> **Estado global:** base limpia preparada · Fase 0 completada · Fase 2 completada · Fase 3 cerrada (PR #1) · Fase 1 en curso (1 de 4 documentos) · Fase 4 cerrada (PR #2) · Fase 5 cerrada (PR #19) · Fase 6 cerrada (PR #24) · Fase 7 cerrada (PR #25, ruleset y DefectDojo) · Fase 8 cerrada (PR #27) · Gate SCA de `main` corregido (D-40) · PDF final y defensa pendientes
 
 ---
 
@@ -38,7 +38,9 @@ La base del repositorio quedó preparada como fork “limpio” de Juice Shop:
 - El backend compila sin errores (`tsc --noEmit`) y el frontend compila en modo producción.
 - La aplicación arranca y responde en `http://localhost:3000` (SPA, `/api/Challenges`, `/rest/admin/application-version`).
 
-**Fase 8.** El [plan de pentest](../security/pentest-plan.md) documenta 11 casos para una evaluación futura de la instancia propia. La [evaluación final de madurez](../security/madurez/samm-final.md#2-resultado-comparativo) repite las 15 prácticas de la Fase 0 y compara el promedio de **0,20** con el final de **0,87** (+0,67), frente al objetivo inicial de **1,40**. La evaluación usa el corte `4b8270e` de `main` y las evidencias de las fases anteriores.
+**Fase 8.** El [plan de pentest](../security/pentest-plan.md) documenta 11 casos para una evaluación futura de la instancia propia. La [evaluación final de madurez](../security/madurez/samm-final.md#2-resultado-comparativo) repite las 15 prácticas de la Fase 0 y compara el promedio de **0,20** con el final de **0,87** (+0,67), frente al objetivo inicial de **1,40**. El PR #27 se fusionó en `main` (`33d994f`); la evaluación usa ese corte.
+
+**Incidente SCA del 02-dic (03:35 UTC).** El run de `main` posterior al merge (`46803742117`) falló en `sca (syft + trivy)` aunque el PR #27 había pasado seis horas antes. La causa no fue el código de la fase: la base de Trivy incorporó **CVE-2026-140009** (HIGH, agotamiento de memoria por respuestas *pong* sin límite) y marcó `ws@8.21.0`, `ws@8.21.3` y `ws@8.18.0`. Se reprodujo en local con Syft 1.57.2 y Trivy 0.76.2, se actualizó `ws` a **8.23.0** mediante `overrides` en la raíz y en `frontend/`, se regeneraron los SBOM y se retiró el VEX de `ws@8.18.0`, que dejó de aplicar. Con la misma base, el gate vuelve a **0 vulnerabilidades y 0 licencias HIGH/CRITICAL** (D-40).
 
 **Pendiente inmediato:** completar el diseño de la Fase 1 usando el DFD del modelo de amenazas como referencia, integrar los resultados en el documento técnico final y preparar la defensa del 02-dic.
 
@@ -64,11 +66,11 @@ Leyenda: No iniciada · En curso · Completada · Con observaciones
 | 1 · Diseño | Arquitectura, DFD, clasificación y ASVS | `security/diseno/requisitos-asvs.md` | En curso | 40 requisitos con estado inicial y verificación (1 de 4 documentos) | 17001625 | 29-nov-2026 |
 | 2 · Amenazas | Modelo Threat Dragon + tabla + trazabilidad | `security/threat-model/` | Completada | 18 amenazas, 6/6 STRIDE, 36 celdas y 16 flujos | 17001625 | 29-nov-2026 |
 | 3 · SAST y secretos | Configuración + 5 hallazgos analizados | `.semgrep/`, `.gitleaks.toml`, `.github/workflows/devsecops.yml`, `security/sast/hallazgos-sast.md` | Completada | 9 reglas propias (8/8 pruebas), 31 hallazgos en 27 sitios, 5 analizados (4 VP, 1 FP); EX-15 a EX-25 aprobadas; captura de VS Code cubierta por `sast_01` (criterio del catedrático: una sola persona hizo la fase); primer run del CI ejecutado (`sast` corregido con `setuptools<81`); PR #1 fusionado (`0233ba4`), 4 checks en verde, Code scanning con 31 alertas aceptadas y capturas `sast_03` a `sast_05` | 17001969 (revisor 17001625) | 29-nov-2026 |
-| 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/`, `.trivyignore.yaml`, `.github/dependabot.yml`, job `sca` | Completada | Lockfiles versionados; SBOM Syft (540 + 540 componentes); Trivy 57 vulnerabilidades, 26 avisos altos o críticos: 17 VEX y 9 excepciones; gate en 0; Dependency-Track con política G4-2 (9 violaciones, todas EX); EX-26 a EX-28 aprobadas; PR #2 fusionado con `sca` en verde; Dependabot activo (51 alertas, 16 PR) | 17001969 (revisor 17001625) | 29-nov-2026 |
+| 4 · SCA y SBOM | SBOM, Dependency-Track, priorización, VEX | `security/sbom/`, `security/vex/`, `.trivyignore.yaml`, `.github/dependabot.yml`, job `sca` | Completada | Lockfiles versionados; SBOM Syft (540 + 540 componentes; 539 tras retirar `ws@8.18.0` en D-40); Trivy 57 vulnerabilidades, 26 avisos altos o críticos: 17 VEX y 9 excepciones (16 VEX vigentes tras D-40); gate en 0; Dependency-Track con política G4-2 (9 violaciones, todas EX); EX-26 a EX-28 aprobadas; PR #2 fusionado con `sca` en verde; Dependabot activo (51 alertas, 16 PR) | 17001969 (revisor 17001625) | 29-nov-2026 |
 | 5 · IaC | Dockerfile endurecido + IaC + reportes | `infra/`, `security/iac/` | Completada | PR #19 fusionado (`d0fb7cc`) con `iac` en verde; imagen distroless de 536 MB que arranca; Trivy config y Checkov en 0 con 8 omisiones justificadas | 17001625 (revisor 17001969) | 30-nov-2026 |
 | 6 · DAST | Reportes ZAP + 5 hallazgos analizados | `.zap/`, `scripts/dast.mjs`, `security/dast/`, job `dast` | Completada | ZAP 2.17.1 por digest en red aislada; baseline, full, API y autenticado (JWT de usuario desechable, prueba positiva y negativa); gate G6-1 a G6-5 con pruebas negativas; job `dast` en verde en el PR #24 (3m 45s); 5 hallazgos verdaderos (SQLi y redirección abierta aceptadas por EX-15 y EX-19 con alcance; CORS, CSP y traza de errores a la Fase 7) y 2 falsos positivos; capturas `dast_01` a `dast_03` | 17001625 (revisor 17001969) | 30-nov-2026 |
 | 7 · Guardrails | Política, DefectDojo, 5 PR de corrección | `security/politica-de-bloqueo.md`, `deliveries/evidence/` | Completada | PR #25 fusionado (`422a0d2`) con aprobación de LilyAguilar y 7 checks; ruleset activo sin bypass; C1–C5 en `main`; DefectDojo con 137 hallazgos (64 aceptados) y 3 capturas; `guardrails_01`, `guardrails_02` y `merge_blocked_review_required` | 17001625 (revisor 17001969) | 30-nov-2026 |
-| 8 · Pentest y madurez | Plan + comparación antes/después | [Plan de pentest](../security/pentest-plan.md), [evaluación SAMM final](../security/madurez/samm-final.md) | Entregables listos | 11 casos previstos trazados a amenazas, WSTG v4.2 y requisitos ASVS. 15 prácticas reevaluadas con evidencia. Promedio de 0,20 a 0,87 (+0,67) | Equipo | 01-dic-2026 |
+| 8 · Pentest y madurez | Plan + comparación antes/después | [Plan de pentest](../security/pentest-plan.md), [evaluación SAMM final](../security/madurez/samm-final.md) | Completada | PR #27 fusionado (`33d994f`): 11 casos trazados a amenazas, WSTG v4.2 y requisitos ASVS; 15 prácticas reevaluadas con promedio de 0,20 a 0,87 (+0,67). El gate SCA de `main` detectó CVE-2026-140009 y se corrigió con `ws` 8.23.0 (D-40) | Equipo (PR #27) | 01-dic-2026 |
 
 ---
 
@@ -159,7 +161,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 4 | 29-nov | `package-lock.json`, `frontend/package-lock.json` | Lockfiles versionados (1249 y 862 paquetes); se quitaron de `.gitignore` y `frontend/.gitignore` | `npm ci --ignore-scripts`: 1224 y 713 paquetes instalados |
 | 4 | 29-nov | `.npmrc`, `frontend/.npmrc` | `min-release-age = 7` en lugar de `package-lock=false`; sin comentarios `nosemgrep` | Semgrep 1.136.0: 29 hallazgos, todos suprimidos (exit 0); EX-22 retirada |
 | 4 | 29-nov | `security/sbom/backend.cdx.json`, `frontend.cdx.json` | SBOM CycloneDX 1.7 generados con Syft 1.57.2 (dependencias de ejecución) | 540 componentes cada uno, 30 comunes |
-| 4 | 29-nov | `security/vex/*.openvex.json` (5) | OpenVEX `not_affected` para `tar`, `crypto-js`, `lodash`, `moment` y `ws` | 17 avisos altos o críticos; la ruta de cada uno se verificó en el código |
+| 4 | 29-nov | `security/vex/*.openvex.json` (5) | OpenVEX `not_affected` para `tar`, `crypto-js`, `lodash`, `moment` y `uuid`; el de `ws@8.18.0` se retiró en D-40 | 16 avisos altos o críticos vigentes; la ruta de cada uno se verificó en el código |
 | 4 | 29-nov | `.trivyignore.yaml` | 9 ignorados por CVE y purl con `expired_at` y `statement: "EX-nn"` (EX-26 a EX-28) y LIC-01 (WTFPL) | Trivy 0.76.2: gate HIGH/CRITICAL en 0 en ambos SBOM; quitar EX-28 o el VEX de `tar` devuelve 1 |
 | 4 | 29-nov | `.github/workflows/devsecops.yml` (job `sca`) | `npm ci`, Syft y Trivy con versión y SHA-256 fijos, gates G4-1 a G4-3 y G4-5, artefacto `sbom-y-sca` | YAML válido; pasos simulados en local con exit 0. **Aún no ejecutado en GitHub** |
 | 4 | 29-nov | `.github/dependabot.yml` | npm (`/` y `/frontend`) y GitHub Actions, semanal, `cooldown` 7 días; ignora EX-26 a EX-28 | Se activa al llegar a `main` |
@@ -193,6 +195,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | 6 | 30-nov | `security/dast/hallazgos-dast.md` y `security/dast/reportes/` | Configuración, gates, resultados por escaneo, análisis DAST-01 a DAST-05 y FP-1/FP-2; 10 reportes HTML y JSON | 5 VP (SQLi, redirección abierta, CORS, CSP, traza de errores) y 2 FP (IP de ejemplo, `sid` de socket.io) |
 | 8 | 01-dic | [security/pentest-plan.md](../security/pentest-plan.md) | Alcance, reglas de enfrentamiento, metodología WSTG, 11 casos, cronograma y plantilla de reporte | Casos trazados a la Fase 2, pendientes de ejecución |
 | 8 | 01-dic | [security/madurez/samm-final.md](../security/madurez/samm-final.md) | Comparación de las 15 prácticas con los criterios de la Fase 0 | 5 prácticas en nivel 0, 7 en nivel 1 y 3 en nivel 2. Evidencia enlazada por práctica |
+| 8 | 01-dic | `package.json`, `frontend/package.json`, lockfiles, SBOM y VEX | `overrides` de `ws` a 8.23.0 en los cuatro padres del backend y los dos del frontend; SBOM regenerado; VEX de `ws@8.18.0` retirado | Corrige CVE-2026-140009, detectado por el gate `sca` de `main`; el gate vuelve a 0 (D-40) |
 
 ---
 
@@ -243,6 +246,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | D-37 | En el CI solo baseline y autenticado pasivo; activo, API y full en local | Escaneo activo en cada PR | El activo autenticado tarda 8 min en local y el full hasta 35; el CI ya construye la imagen. Se repiten antes de la entrega |
 | D-38 | Medias sin reto que las sostenga (CSP, traza de errores) quedan en `WARN` con corrección en la Fase 7, sin excepción nueva | Abrir EX-29 y siguientes | Una excepción es para riesgo aceptado; estas se van a corregir. El `WARN` con comentario es la decisión registrada que exige G6-2 |
 | D-39 | `scanner.threadPerHost=2` en el full scan | Desactivar la regla DOM XSS | Con los hilos por defecto ZAP se quedó sin memoria; la regla DOM XSS es la que cubre la búsqueda de Juice Shop y no se quita |
+| D-40 | Actualizar `ws` a 8.23.0 con `overrides` y retirar el VEX de `ws@8.18.0` | Abrir una excepción temporal para CVE-2026-140009; fijar la base de Trivy | La base de Trivy incorporó CVE-2026-140009 (HIGH, DoS por *pong*) después de que el PR #27 pasara y el run de `main` falló. Hay versión corregida, `ws` no sostiene ningún reto y el cambio queda dentro de la misma versión mayor, así que se corrige en lugar de aceptar el riesgo |
 
 ---
 
@@ -269,6 +273,7 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | R-17 | El control compensatorio de EX-06 ("`errorhandler` se desactiva en producción") no existe: DAST-04 muestra la traza con `NODE_ENV=production` | Medio | Corregir en la Fase 7 (registrar `errorhandler()` solo fuera de producción) o reformular EX-06 con firma del revisor |
 | R-18 | Los volúmenes `juice-frontend` y `juice-i18n` conservan el contenido de la imagen anterior tras reconstruir | Bajo | `docker compose ... down -v` antes de volver a levantar (documentado en `infra/README.md`); el CI siempre parte de cero |
 | R-19 | El job `dast` construye la imagen completa (Angular incluido) en cada PR | Bajo | Aceptado; añadir caché de capas si la duración molesta |
+| R-20 | La base de vulnerabilidades de Trivy se descarga en cada run: un PR verde puede fallar en `main` si aparece un CVE nuevo entre ambos | Medio | Revisar el run de `main` tras cada merge y corregir o abrir una excepción firmada. Ocurrió con CVE-2026-140009 y se resolvió en D-40 |
 
 ---
 
@@ -315,6 +320,10 @@ arranca), `threat-model.json` (modelo Threat Dragon base, sin amenazas, útil pa
 | C4: cabeceras | `curl -I /` con la app en producción | `Referrer-Policy: no-referrer`, `X-Permitted-Cross-Domain-Policies: none`, HSTS `max-age=15552000` | 30-nov |
 | Pruebas API tras C1–C5 | `npm run test:api` | 516 pasan / 50 fallan, las mismas 50 de la línea base (572/514/50 antes) | 30-nov |
 | Semgrep tras retirar EX-21 y EX-23 | `semgrep scan --error --config .semgrep/rules .` | 0 hallazgos, salida 0 | 30-nov |
+| Reproducción del fallo SCA de `main` | Syft 1.57.2 + Trivy 0.76.2 con base nueva sobre el corte `33d994f` | CVE-2026-140009 en `ws@8.21.0` y `ws@8.21.3` (backend) y `ws@8.18.0` (frontend), HIGH; exit 1 | 01-dic |
+| Corrección y verificación SCA | `ws` 8.23.0 por `overrides`; SBOM regenerado; Trivy con la misma base y los VEX vigentes | 0 vulnerabilidades y 0 licencias HIGH/CRITICAL en backend y frontend; exit 0 sin el VEX de `ws@8.18.0` | 01-dic |
+| Instalación con los overrides | `npm ci --ignore-scripts` en copia limpia (raíz y `frontend/`) y `npm ls ws` | 1249 y 862 paquetes; `ws@8.23.0` en `engine.io`, `engine.io-client`, `socket.io-adapter` y `ethers`; `ws@7.5.14` se conserva para `chrome-remote-interface` | 01-dic |
+| Prueba de consistencia de los lockfiles | `npm ci --dry-run` en raíz y `frontend/` | Sin errores de sincronización ni de `overrides` | 01-dic |
 
 
 > **Requisito de entorno:** Angular 22 exige Node `^22.22.3 || ^24.15.0 || >=26.0.0`. Con Node 22.14 el
@@ -332,7 +341,7 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 
 | Herramienta | Uso | Archivos afectados | Revisado por el equipo |
 |---|---|---|---|
-| Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md` | `deliveries/ENTREGA.md`, `README.md`, limpieza de base | Pendiente de revisión |
+| Asistente de IA (OpenCode) | Análisis del PDF, limpieza del repositorio, redacción de la guía interna y de `ENTREGA.md`. Reproducción del fallo SCA de `main` y corrección de `ws` a 8.23.0 con `overrides` (D-40) | `deliveries/ENTREGA.md`, `README.md`, `package.json`, `frontend/package.json`, lockfiles, `security/sbom/`, `security/vex/`, limpieza de base | Pendiente de revisión |
 | Asistente de IA (Claude Code) | Fase 6: runner y gate de ZAP, planes del Automation Framework, job `dast`, red aislada, corrección del compose, ejecución de los escaneos y redacción de `hallazgos-dast.md`. Fase 4: lockfiles, SBOM, Trivy, VEX, Dependabot, Dependency-Track (configuración por API y capturas) e `informe-sca.md`. Fase 3: captura de CodeQL en VS Code, reglas de Semgrep, workflow, verificador de excepciones y redacción de `hallazgos-sast.md`; verificación cruzada de las Fases 0 y 2 | `.semgrep/`, `.github/workflows/devsecops.yml`, `.gitleaks.toml`, `scripts/check-semgrep-exceptions.mjs`, `scripts/dast.mjs`, `.zap/`, `infra/docker-compose.yml`, `security/sast/`, `security/dast/`, `excepciones.md`, `ENTREGA.md` | Pendiente de revisión por 17001625 |
 | Asistente de IA (Codex) | Fase 8: contraste de guía y enunciado, redacción del plan de pentest y la evaluación SAMM, comprobación de enlaces, trazabilidad y cálculos, y actualización del seguimiento | [Plan de pentest](../security/pentest-plan.md), [evaluación SAMM final](../security/madurez/samm-final.md), `deliveries/ENTREGA.md` | Pendiente de revisión por el equipo |
 
@@ -356,10 +365,8 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 7. ~~Iniciar Fase 3 (secretos + SAST)~~ **Cerrada**: PR #1 fusionado (`0233ba4`), pipeline verde, Code scanning publicado y capturas `sast_01` a `sast_05`.
 7b. ~~Iniciar Fase 4~~ **Cerrada**: PR #2 fusionado, job `sca` en verde en `main`, Dependabot activo y `sca_03` tomada. PR #18 cerrado sin fusionar (EX-26). PR #13, #14, #20 y #21 cerrados el 30-nov; los demás, en el triaje de `informe-sca.md` §5.3.
 7c. ~~Fase 5~~ **Cerrada**: PR #19 fusionado (`d0fb7cc`), seis checks en verde incluido `iac`, imagen de 536 MB escaneada y arrancando.
-7d. Fase 6 (DAST): escaneos, gate y análisis hechos (`security/dast/hallazgos-dast.md`). Falta abrir el PR para ver
-    el job `dast` en verde y tomar las capturas `dast_01` (run del job), `dast_02` (reporte HTML autenticado) y
-    `dast_03` (prueba negativa del gate o del plan sin token).
-8. ~~Preparar los entregables de la Fase 8~~ Listos: [plan de pentest](../security/pentest-plan.md) y [comparación SAMM](../security/madurez/samm-final.md).
+7d. ~~Fase 6 (DAST)~~ **Cerrada**: PR #24 fusionado (`b74211a`), job `dast` en verde y capturas `dast_01` a `dast_03`.
+8. ~~Preparar los entregables de la Fase 8~~ **Cerrada**: PR #27 fusionado (`33d994f`) con el [plan de pentest](../security/pentest-plan.md) y la [comparación SAMM](../security/madurez/samm-final.md). El fallo posterior del gate SCA en `main` se corrigió con `ws` 8.23.0 (D-40).
 9. Preparar el documento técnico PDF (15–25 p.), incorporar el plan de pentest en la sección 8 y la evaluación SAMM en la sección 9, y ensayar la defensa.
 
 ---
@@ -370,10 +377,10 @@ El enunciado permite asistentes de IA si se declaran y el equipo puede defender 
 |---|---:|---|---|
 | Diseño y requisitos | 3 | `security/diseno/` (Fase 1) | En curso |
 | Modelo de amenazas | 3 | `security/threat-model/` (Fase 2) | Completada |
-| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | Secretos, SAST, SCA e IaC en verde; DAST implementado, pendiente del primer run |
+| Pipeline | 6 | `.github/workflows/devsecops.yml` (Fases 3–6) | Los seis jobs en verde en el PR #27; el `sca` de `main` detectó CVE-2026-140009 y se corrigió con D-40 |
 | Guardrails y política | 2 | `security/politica-de-bloqueo.md` (Fase 7) | Completada (ruleset, aprobación y checks capturados) |
-| Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | Completada (5 correcciones en el PR #25; DefectDojo con 137 hallazgos) |
-| Plan de pentest y madurez | 2 | [Plan basado en el modelo de amenazas](../security/pentest-plan.md#4-casos-prioritarios) y [comparación de madurez antes y después](../security/madurez/samm-final.md#2-resultado-comparativo) | Entregables listos. Integración en el PDF pendiente |
+| Remediación y gestión | 2 | PR de corrección + DefectDojo + VEX (Fase 7) | Completada (5 correcciones en el PR #25; DefectDojo con 137 hallazgos; CVE-2026-140009 corregido en D-40) |
+| Plan de pentest y madurez | 2 | [Plan basado en el modelo de amenazas](../security/pentest-plan.md#4-casos-prioritarios) y [comparación de madurez antes y después](../security/madurez/samm-final.md#2-resultado-comparativo) | Completada (PR #27). Integración en el PDF pendiente |
 | Defensa oral | 2 | Demo y explicación | Pendiente |
 
 ---

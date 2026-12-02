@@ -82,7 +82,7 @@ Las 29 filas altas o críticas corresponden a **26 avisos distintos** (algunos a
 
 | Salida | Avisos | Paquetes |
 |---|---:|---|
-| VEX `not_affected` | 17 | `tar@6.2.1` (9), `crypto-js@3.3.0` (2), `lodash@2.4.2` (3), `moment@2.0.0` (2), `ws@8.18.0` (1) |
+| VEX `not_affected` | 16 | `tar@6.2.1` (9), `crypto-js@3.3.0` (2), `lodash@2.4.2` (3), `moment@2.0.0` (2) |
 | Excepción de reto | 9 | `express-jwt`, `jsonwebtoken`, `jws`, `base64url` (EX-26); `sanitize-html` (EX-27); `marsdb` (EX-28). `.trivyignore.yaml` suma una décima entrada, CVE-2022-23540 (MEDIUM en Trivy, HIGH en Dependency-Track, §6.3) |
 | Corregir ahora | 0 | — |
 
@@ -118,7 +118,6 @@ compensatorio; sin ruta de explotación → VEX `not_affected`.
 | CVE-2019-10744 | `lodash@2.4.2` | Critical | 9.1 | 0.0501 (93 %) | No | No: no se llama a `_.defaultsDeep` | VEX `not_affected` |
 | CVE-2017-18214 | `moment@2.0.0` | High | 7.5 | 0.0365 (90 %) | No | No: `moment()` sin cadenas del usuario | VEX `not_affected` |
 | CVE-2022-24785 | `moment@2.0.0` | High | 7.5 | 0.0267 (87 %) | No | No: nadie llama a `moment.locale()` | VEX `not_affected` |
-| CVE-2026-48779 | `ws@8.18.0` | High | 7.5 | 0.0167 (77 %) | No | No: el bundle usa `browser-ws.js` | VEX `not_affected` |
 | CVE-2022-25887 | `sanitize-html@1.4.2` | High | 7.5 | 0.0164 (77 %) | No | Sí: `sanitizeSecure` en `saveLoginIp.ts` | EX-27 (reto XSS) |
 | CVE-2018-16487 | `lodash@2.4.2` | High | 5.6 | 0.0149 (74 %) | No | No: no se llama a `_.merge`/`_.defaultsDeep` | VEX `not_affected` |
 | CVE-2020-15084 | `express-jwt@0.1.3` | High | 9.1 | 0.0108 (65 %) | No | Sí: `isAuthorized()` sin `algorithms` | EX-26 (reto JWT) |
@@ -153,7 +152,6 @@ autenticada; si no fuera un reto, sería la primera corrección.
 | `crypto-js-3.3.0.openvex.json` | `pdfkit` solo usa PBKDF2 y los aleatorios de `crypto-js` en `PDFSecurity`, que existe únicamente si el PDF lleva contraseña. `routes/order.ts:43` crea `new PDFDocument()` sin contraseña | `node_modules/pdfkit/js/pdfkit.js`, `PDFSecurity.create` devuelve `null` |
 | `lodash-2.4.2.openvex.json` | `sanitize-html@1.4.2` usa solo `_.contains`, `_.defaults`, `_.each`, `_.filter` y `_.has`. Las CVE están en `_.template`, `_.defaultsDeep` y `_.merge` | `grep -o "_\.[a-zA-Z]*" node_modules/sanitize-html/index.js` |
 | `moment-2.0.0.openvex.json` | `jsonwebtoken@0.1.0` llama a `moment()` sin argumentos y a `.add('minutes', n)`. Las CVE requieren analizar una cadena del usuario o llamar a `moment.locale()` | `node_modules/express-jwt/node_modules/jsonwebtoken/index.js`, líneas 2, 9 y 20 |
-| `ws-8.18.0.openvex.json` | El campo `browser` de `@ethersproject/providers` sustituye `./lib/ws` por `./lib/browser-ws.js`, que usa el WebSocket nativo; `ws` no entra en el bundle | `frontend/node_modules/@ethersproject/providers/package.json` |
 
 Todos usan OpenVEX 0.2.0, con `status: not_affected`, una `justification` de la lista cerrada del estándar y un
 `impact_statement` que remite a esta sección.
@@ -281,6 +279,7 @@ los datos).
 | EX-22 (`.npmrc` sin `min-release-age`) | **Retirada**: `min-release-age = 7`; Semgrep ya no la reporta (29 hallazgos, antes 31) |
 | EX-23 (MD5 de `scripts/package.mjs`) | Sigue temporal hasta el 15-dic-2026 |
 | EX-26 a EX-28 | **Aprobadas** por 17001625 |
+| VEX de `ws@8.18.0` | **Retirado** en D-40 (01-dic, noche): `ws` sube a 8.23.0 y las dos CVE que cubría (`CVE-2026-48779`, `CVE-2026-45736`) ya no aparecen con la versión nueva |
 | Dependency-Track | **Hecho**: SBOM subidos, OSV activado, política G4-2 y capturas `sca_01` y `sca_02` |
 | Dependabot | **Activado**: 51 alertas, 16 PR; `sca_03` tomada; PR #18 cerrado y `ignore` ampliado con `jws` y `base64url` |
 | MEDIUM y LOW (`file-type`, `hbs`, `uuid`, `notevil`, `messageformat`, `@tootallnate/once`, `elliptic`) | Reportadas, sin gate; Dependabot las propondrá |
@@ -294,10 +293,51 @@ los datos).
 - [x] Trivy con umbral HIGH/CRITICAL y prueba negativa documentada.
 - [x] Job `sca` con herramientas fijadas por versión y SHA-256, artefactos publicados y sin `|| true`.
 - [x] Tabla de priorización con CVSS, EPSS, KEV y alcanzabilidad (26 filas).
-- [x] VEX documentados (6 archivos: 17 avisos altos o críticos de Trivy y 2 más detectados por Dependency-Track).
+- [x] VEX documentados (5 archivos: 16 avisos altos o críticos de Trivy y 2 más detectados por Dependency-Track).
 - [x] Dependabot configurado.
 - [x] EX-22 retirada y R-02 cerrada.
 - [x] EX-26 a EX-28 aprobadas por el revisor.
 - [x] Dependency-Track en marcha, SBOM subido y política configurada (`sca_01`, `sca_02`).
 - [x] Dependabot activado en el repositorio tras el merge (51 alertas, 16 PR).
 - [x] Captura `sca_03` (Dependabot); el job `sca` pasó en el PR #2 y en `main`.
+
+---
+
+## 9. Actualización 01-dic-2026 (noche) — CVE-2026-140009 en `ws`
+
+**Qué pasó.** El PR #27 (Fase 8) pasó los seis jobs el 01-dic a las 21:00 UTC, pero el run de `main` posterior al
+merge (`46803742117`) falló a las 03:35 UTC en el paso *Gate de vulnerabilidades (HIGH y CRITICAL)*. El contenido
+del corte era idéntico: la diferencia fue la base de vulnerabilidades, que Trivy descarga en cada ejecución.
+
+**Causa.** La base incorporó **CVE-2026-140009** (*ws: Memory exhaustion DoS via unbounded automatic pong
+responses*), HIGH, con versión corregida 8.23.0 para la rama 8.x. Afectaba a cuatro copias anidadas:
+
+| SBOM | Copia | Versión afectada | Padre |
+|---|---|---|---|
+| Backend | `node_modules/engine.io/node_modules/ws` | 8.21.3 | `engine.io` 6.6.12 |
+| Backend | `node_modules/engine.io-client/node_modules/ws` | 8.21.3 | `engine.io-client` 6.6.8 |
+| Backend | `node_modules/socket.io-adapter/node_modules/ws` | 8.21.3 | `socket.io-adapter` 2.5.8 |
+| Backend | `node_modules/ethers/node_modules/ws` | 8.21.0 | `ethers` 6.17.0 |
+| Frontend | `node_modules/ws` | 8.18.0 | `@ethersproject/providers` 5.8.0 |
+| Frontend | `node_modules/engine.io-client/node_modules/ws` | 8.21.3 | `engine.io-client` 6.6.8 |
+
+`ws@7.5.14` (de `chrome-remote-interface`) ya estaba en la versión corregida de la rama 7.x y no se tocó.
+
+**Corrección (D-40).** Como los padres fijan la versión (`~8.21.0`, `8.21.0` y `8.18.0` exactas), no bastaba
+regenerar el lockfile: se añadieron `overrides` para `engine.io`, `engine.io-client`, `socket.io-adapter` y
+`ethers` en la raíz, y para `engine.io-client` y `@ethersproject/providers` en `frontend/`, todos apuntando a
+`ws@8.23.0`. El VEX `ws-8.18.0.openvex.json` se retiró porque la versión que justificaba ya no se instala y las
+dos CVE que cubría no aparecen con 8.23.0.
+
+**Verificación.**
+
+| Comprobación | Resultado |
+|---|---|
+| Reproducción con Syft 1.57.2 y Trivy 0.76.2, base nueva | Exit 1 con CVE-2026-140009 en los cuatro casos del backend y los dos del frontend |
+| `npm ci --ignore-scripts` en copia limpia | 1249 paquetes (raíz) y 862 (frontend); `npm ls ws` muestra 8.23.0 en los cuatro padres |
+| SBOM regenerado y gate con la misma base | 0 vulnerabilidades y 0 licencias HIGH/CRITICAL en ambos SBOM; exit 0 |
+| Gate sin el VEX retirado | Sigue en 0: el VEX no era necesario con 8.23.0 |
+
+**Lección.** El pipeline usa una base viva, así que un PR verde puede fallar en `main` si aparece un CVE entre
+ambas ejecuciones. No se fija la base (ocultaría avisos nuevos): se revisa el run de `main` tras cada merge y se
+corrige o se abre una excepción firmada (R-20 en `ENTREGA.md`).
